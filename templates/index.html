@@ -2,524 +2,1554 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Animal Detection & Real-time Alert System</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WILDLIFE.AI // Autonomous Surveillance & Intrusion Alert System</title>
+  
+  <!-- Modern Clean Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.15);
-      --text: #f8fafc;
+      --bg-dark: #07090e;
+      --bg-card: rgba(14, 20, 32, 0.85);
+      --bg-card-hover: rgba(18, 27, 44, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 255, 140, 0.25);
+      --accent-neon: #00ff8c;
+      --accent-neon-glow: rgba(0, 255, 140, 0.45);
+      --accent-cyan: #00e5ff;
+      --accent-amber: #ffb703;
+      --accent-danger: #ff3366;
+      --accent-danger-glow: rgba(255, 51, 102, 0.4);
+      --text-main: #f1f5f9;
       --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      font-family: 'Inter', -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 255, 140, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(0, 229, 255, 0.04) 0%, transparent 45%),
+        linear-gradient(180deg, #07090e 0%, #0a0e17 100%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Ambient Scanline Texture Overlay */
+    body::before {
+      content: " ";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* Header Nav */
     header {
-      background: rgba(30, 41, 59, 0.8);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--card-border);
+      background: rgba(10, 14, 23, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
       padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
     }
-    .logo-area { display: flex; align-items: center; gap: 0.75rem; }
-    .logo-badge {
-      background: var(--primary);
-      color: #064e3b;
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .radar-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid var(--accent-neon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 15px rgba(0, 255, 140, 0.25);
+    }
+
+    .radar-ping {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-neon);
+      box-shadow: 0 0 10px var(--accent-neon);
+      animation: pulsePing 2s infinite;
+    }
+
+    @keyframes pulsePing {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
       font-weight: 700;
-      font-size: 0.85rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
     }
-    h1 { font-size: 1.25rem; font-weight: 600; }
-    .status-badge {
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tele-chip {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .tele-chip.active {
+      border-color: var(--accent-neon);
+      color: #bbf7d0;
+      background: rgba(0, 255, 140, 0.08);
+      box-shadow: 0 0 12px rgba(0, 255, 140, 0.15);
+    }
+
+    .tele-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-neon);
+      box-shadow: 0 0 8px var(--accent-neon);
+    }
+
+    .sound-toggle-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 0.4rem 1rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      transition: all 0.25s ease;
     }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 8px var(--primary);
+
+    .sound-toggle-btn:hover {
+      border-color: var(--accent-neon);
+      box-shadow: 0 0 12px var(--border-glow);
     }
+
+    .sound-toggle-btn.muted {
+      border-color: var(--accent-danger);
+      color: #fda4af;
+      background: rgba(255, 51, 102, 0.1);
+    }
+
+    /* Main Container */
     main {
       flex: 1;
-      max-width: 1200px;
+      max-width: 1440px;
       width: 100%;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .alert-banner {
-      display: none;
-      background: var(--danger-bg);
-      border: 1px solid var(--danger);
-      color: #fca5a5;
-      padding: 1rem 1.25rem;
-      border-radius: 10px;
-      align-items: center;
-      justify-content: space-between;
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.75; }
-    }
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      background: var(--card);
-      padding: 0.4rem;
-      border-radius: 8px;
-      width: fit-content;
-      border: 1px solid var(--card-border);
-    }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 0.6rem 1.2rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #064e3b;
-      font-weight: 600;
-    }
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 1.5rem;
-    }
-    @media (max-width: 900px) {
-      .workspace-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 1.5rem;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 2.5rem;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
     }
-    .preview-box {
-      background: #090d16;
-      border: 2px dashed var(--card-border);
-      border-radius: 8px;
-      min-height: 420px;
+
+    /* Critical Alert Banner (HUD Hazard Theme) */
+    .hazard-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(255, 51, 102, 0.2) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid var(--accent-danger);
+      box-shadow: 0 0 25px var(--accent-danger-glow);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+      animation: alertPulse 1.8s infinite;
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { border-color: var(--accent-danger); box-shadow: 0 0 20px rgba(255, 51, 102, 0.35); }
+      50% { border-color: rgba(255, 51, 102, 0.4); box-shadow: 0 0 8px rgba(255, 51, 102, 0.15); }
+    }
+
+    .hazard-banner::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0; width: 4px;
+      background: var(--accent-danger);
+    }
+
+    .hazard-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hazard-tag {
+      background: var(--accent-danger);
+      color: #fff;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .hazard-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .hazard-desc {
+      font-size: 0.8rem;
+      color: #fecdd3;
+      font-family: var(--font-mono);
+    }
+
+    /* Tab Mode Switcher (Futuristic Segmented Control) */
+    .mode-nav {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(14, 20, 32, 0.9);
+      border: 1px solid var(--border-subtle);
+      padding: 0.4rem;
+      border-radius: var(--radius-md);
+      width: fit-content;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 1.4rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-btn.active {
+      color: #052e16;
+      background: var(--accent-neon);
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(0, 255, 140, 0.45);
+    }
+
+    /* Grid Layout: Surveillance Stage vs Analytics Hub */
+    .surveillance-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .surveillance-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glassmorphic Cyber Panels */
+    .cyber-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.3s;
+    }
+
+    .cyber-panel:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* HUD Corner Brackets ┌ ┐ └ ┘ */
+    .hud-brackets {
+      position: relative;
+    }
+
+    .hud-brackets::before, .hud-brackets::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-brackets::before {
+      top: 8px; left: 8px;
+      border-top: 2px solid var(--accent-neon);
+      border-left: 2px solid var(--accent-neon);
+    }
+
+    .hud-brackets::after {
+      bottom: 8px; right: 8px;
+      border-bottom: 2px solid var(--accent-neon);
+      border-right: 2px solid var(--accent-neon);
+    }
+
+    /* Viewport / Stage Container */
+    .stage-box {
+      background: #05080f;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      min-height: 480px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
     }
-    .preview-box img, .preview-box video, .preview-box canvas {
+
+    .stage-media {
       max-width: 100%;
-      max-height: 520px;
-      border-radius: 6px;
+      max-height: 540px;
       object-fit: contain;
+      display: block;
+      border-radius: var(--radius-sm);
+      transition: opacity 0.3s;
     }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-    }
-    .btn {
-      background: var(--primary);
-      color: #064e3b;
-      border: none;
-      padding: 0.7rem 1.4rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #334155;
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #475569; }
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-    .btn-danger:hover { background: #dc2626; }
-    .drop-zone {
-      text-align: center;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 2rem;
-    }
-    .animal-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid var(--primary);
-      color: #6ee7b7;
-      padding: 0.35rem 0.75rem;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-    .stats-card {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 1rem;
-    }
-    .stats-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem; }
-    .stats-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
-    .results-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-height: 250px;
-      overflow-y: auto;
-    }
-    .result-row {
+
+    /* HUD Status Overlay on Viewport */
+    .viewport-overlay {
+      position: absolute;
+      top: 1rem;
+      left: 1.25rem;
+      right: 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.4);
-      padding: 0.6rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      pointer-events: none;
+      z-index: 15;
     }
-    footer {
-      text-align: center;
-      padding: 1.5rem;
+
+    .hud-badge {
+      background: rgba(7, 10, 18, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
       color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .hud-badge.green {
+      border-color: var(--accent-neon);
+      color: var(--accent-neon);
+      box-shadow: 0 0 10px rgba(0, 255, 140, 0.15);
+    }
+
+    /* Drop Zone Aesthetics */
+    .drop-container {
+      padding: 3.5rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .drop-container:hover, .drop-container.drag-over {
+      background: rgba(0, 255, 140, 0.03);
+    }
+
+    .upload-icon-wrapper {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 255, 140, 0.08);
+      border: 1px dashed var(--accent-neon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-neon);
+      box-shadow: 0 0 20px rgba(0, 255, 140, 0.15);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drop-container:hover .upload-icon-wrapper {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 255, 140, 0.3);
+      border-style: solid;
+    }
+
+    .drop-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .drop-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Scanning Radar Line Animation (Loading State) */
+    .scan-line {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-neon), transparent);
+      box-shadow: 0 0 15px var(--accent-neon), 0 0 30px var(--accent-neon);
+      z-index: 20;
+      animation: scanningEffect 1.8s infinite linear;
+    }
+
+    @keyframes scanningEffect {
+      0% { top: 0%; opacity: 0.8; }
+      50% { opacity: 1; }
+      100% { top: 100%; opacity: 0.8; }
+    }
+
+    /* Action Controls Bar */
+    .action-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .cyber-btn {
+      background: var(--accent-neon);
+      color: #064e3b;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1.4rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 18px rgba(0, 255, 140, 0.35);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cyber-btn:hover {
+      background: #34d399;
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 255, 140, 0.5);
+    }
+
+    .cyber-btn:active {
+      transform: translateY(0);
+    }
+
+    .cyber-btn-secondary {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      box-shadow: none;
+    }
+
+    .cyber-btn-secondary:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .cyber-btn-danger {
+      background: var(--accent-danger);
+      color: #fff;
+      box-shadow: 0 0 18px var(--accent-danger-glow);
+    }
+
+    .cyber-btn-danger:hover {
+      background: #e11d48;
+      box-shadow: 0 0 25px rgba(255, 51, 102, 0.6);
+    }
+
+    /* Slider / Threshold Controller */
+    .slider-container {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.85rem;
+    }
+
+    .slider-label {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .range-input {
+      accent-color: var(--accent-neon);
+      cursor: pointer;
+      width: 90px;
+    }
+
+    /* Sample Cards Grid */
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+    }
+
+    .sample-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .sample-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-neon);
+      box-shadow: 0 8px 24px rgba(0, 255, 140, 0.15);
+    }
+
+    .sample-thumb-wrapper {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+    }
+
+    .sample-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .sample-card:hover .sample-thumb {
+      transform: scale(1.06);
+    }
+
+    .sample-overlay {
+      position: absolute;
+      top: 0.75rem; left: 0.75rem;
+      background: rgba(7, 10, 18, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--accent-neon);
+    }
+
+    .sample-info {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .sample-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .sample-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Analytics Hub (Right Column) */
+    .analytics-hub {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Metric Tiles 2x2 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: transparent;
+      transition: background 0.3s;
+    }
+
+    .metric-card.highlight::before {
+      background: var(--accent-neon);
+      box-shadow: 0 0 10px var(--accent-neon);
+    }
+
+    .metric-title {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+    }
+
+    .metric-val.green {
+      color: var(--accent-neon);
+      text-shadow: 0 0 12px rgba(0, 255, 140, 0.3);
+    }
+
+    /* Detected Entities Stream */
+    .section-heading {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .targets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    /* Custom Scrollbar */
+    .targets-list::-webkit-scrollbar, .log-terminal::-webkit-scrollbar {
+      width: 4px;
+    }
+    .targets-list::-webkit-scrollbar-thumb, .log-terminal::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+
+    .target-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .target-item:hover {
+      border-color: rgba(0, 255, 140, 0.3);
+      background: rgba(18, 28, 48, 0.7);
+    }
+
+    .target-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .target-name {
+      font-weight: 700;
       font-size: 0.85rem;
-      border-top: 1px solid var(--card-border);
+      letter-spacing: 0.05em;
+      color: #fff;
+    }
+
+    .threat-pill {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .threat-pill.CRITICAL {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--accent-danger);
+      color: #fca5a5;
+    }
+    .threat-pill.MEDIUM {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--accent-amber);
+      color: #fde68a;
+    }
+    .threat-pill.MONITORED {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--accent-neon);
+      color: #6ee7b7;
+    }
+
+    .progress-track {
+      background: rgba(255, 255, 255, 0.08);
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-neon);
+      box-shadow: 0 0 8px var(--accent-neon);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    .target-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+    }
+
+    /* Live Activity Log Terminal */
+    .log-terminal {
+      background: #05070d;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      height: 130px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .log-ts {
+      color: var(--text-dim);
+    }
+
+    .log-alert {
+      color: var(--accent-danger);
+      font-weight: 600;
+    }
+
+    .log-success {
+      color: var(--accent-neon);
+    }
+
+    /* Monitored Species Registry */
+    .species-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .species-tag {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .species-tag.spotted {
+      border-color: var(--accent-neon);
+      color: var(--accent-neon);
+      background: rgba(0, 255, 140, 0.1);
+      box-shadow: 0 0 8px rgba(0, 255, 140, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.25rem 2rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 0.75rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .telemetry-bar {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+      }
+      main {
+        padding: 1rem;
+      }
+      .action-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .slider-container {
+        margin-left: 0;
+        justify-content: space-between;
+      }
+      .mode-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .mode-btn {
+        flex: 1;
+        padding: 0.6rem 0.5rem;
+        justify-content: center;
+        font-size: 0.75rem;
+      }
+      footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
     }
   </style>
 </head>
 <body>
+
+  <!-- Audio Element for Alarms -->
   <audio id="alarmAudio" src="/alarm.wav" preload="auto"></audio>
 
+  <!-- Navigation Bar -->
   <header>
-    <div class="logo-area">
-      <span class="logo-badge">AI CV</span>
-      <h1>Animal Detection & Alert System</h1>
+    <div class="brand-group">
+      <div class="radar-icon">
+        <div class="radar-ping"></div>
+      </div>
+      <div class="brand-title">
+        <span>WILDLIFE.AI // CORE ENGINE</span>
+        <span class="brand-subtitle">AUTONOMOUS BIOMETRIC MONITORING & THREAT ALERT</span>
+      </div>
     </div>
-    <div class="status-badge">
-      <div class="status-dot"></div>
-      <span>MobileNet-SSD Active</span>
+
+    <div class="telemetry-bar">
+      <div class="tele-chip active">
+        <div class="tele-dot"></div>
+        <span>SYSTEM: ARMED</span>
+      </div>
+      <div class="tele-chip">
+        <span>ENGINE: SSD-MOBILENET</span>
+      </div>
+      <button class="sound-toggle-btn" id="soundBtn" onclick="toggleAudio()">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 2px;">
+          <path d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zm-2.5 9.77l-4.5-4.5H3v6h4l4.5 4.5v-6zm5-1.5c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+        </svg>
+        <span id="soundLabel">ALARM: ACTIVE</span>
+      </button>
     </div>
   </header>
 
   <main>
-    <div id="alertBanner" class="alert-banner">
-      <div>
-        <strong style="color: #fff;">⚠️ CRITICAL ALERT:</strong>
-        <span id="alertText">Animal detected in monitoring area!</span>
-      </div>
-      <button class="btn btn-secondary" style="padding: 0.3rem 0.7rem; font-size: 0.8rem;" onclick="dismissAlert()">Dismiss</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('upload')">Upload Image</button>
-      <button class="tab-btn" onclick="switchTab('camera')">Live Webcam</button>
-      <button class="tab-btn" onclick="switchTab('samples')">Sample Tests</button>
-    </div>
-
-    <div class="workspace-grid">
-      <!-- Main Visual Area -->
-      <div class="panel">
-        <!-- Tab 1: Upload -->
-        <div id="uploadView">
-          <div class="preview-box" id="dropArea">
-            <div id="dropPrompt" class="drop-zone" onclick="document.getElementById('fileInput').click()">
-              <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom: 0.75rem;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
-              </svg>
-              <p style="font-weight: 500; color: var(--text);">Click or drag & drop an image here</p>
-              <p style="font-size: 0.8rem; margin-top: 0.25rem;">Supports JPG, PNG, WEBP</p>
-            </div>
-            <img id="imagePreview" style="display: none;" alt="Detection Output">
-          </div>
-          <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
-          <div class="controls" style="margin-top: 1rem;">
-            <button class="btn" onclick="document.getElementById('fileInput').click()">Select Image</button>
-            <button class="btn btn-secondary" onclick="resetView()">Reset</button>
-          </div>
-        </div>
-
-        <!-- Tab 2: Live Camera -->
-        <div id="cameraView" style="display: none;">
-          <div class="preview-box">
-            <video id="webcam" autoplay playsinline style="display: none;"></video>
-            <canvas id="canvasPreview" style="display: none;"></canvas>
-            <div id="cameraPlaceholder" class="drop-zone">
-              <p style="font-weight: 500; color: var(--text);">Webcam is currently idle</p>
-              <p style="font-size: 0.8rem; margin-top: 0.25rem;">Click "Start Camera" to begin real-time detection</p>
-            </div>
-          </div>
-          <div class="controls" style="margin-top: 1rem;">
-            <button class="btn" id="startCamBtn" onclick="startCamera()">Start Camera</button>
-            <button class="btn btn-danger" id="stopCamBtn" style="display: none;" onclick="stopCamera()">Stop Camera</button>
-            <span id="camFps" style="font-size: 0.85rem; color: var(--text-muted); margin-left: auto;"></span>
-          </div>
-        </div>
-
-        <!-- Tab 3: Samples -->
-        <div id="samplesView" style="display: none;">
-          <div class="preview-box">
-            <img id="samplePreview" style="display: none;" alt="Sample Result">
-            <div id="samplePlaceholder" class="drop-zone">
-              <p>Select a sample scenario below to test detection</p>
-            </div>
-          </div>
-          <div class="controls" style="margin-top: 1rem;">
-            <button class="btn" onclick="runSample('horses')">Test Pasture (Horses)</button>
-            <button class="btn btn-secondary" onclick="runSample('dog')">Test Domestic (Dog & Cat)</button>
-          </div>
+    <!-- Critical Threat Alert Banner -->
+    <div id="hazardBanner" class="hazard-banner">
+      <div class="hazard-content">
+        <span class="hazard-tag">ALERT DISPATCH</span>
+        <div>
+          <div class="hazard-title" id="hazardTitle">WILDLIFE INTRUSION CONFIRMED</div>
+          <div class="hazard-desc" id="hazardDesc">Target detected in monitored sector. Alert signal broadcasted.</div>
         </div>
       </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="cyber-btn cyber-btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;" onclick="dismissAlert()">Dismiss</button>
+      </div>
+    </div>
 
-      <!-- Right Analytics & Settings Panel -->
-      <div class="panel">
-        <h2 style="font-size: 1rem; font-weight: 600;">Detection Analytics</h2>
+    <!-- Mode Selector Tabs -->
+    <div class="mode-nav">
+      <button class="mode-btn active" id="tabUpload" onclick="switchMode('upload')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+        IMAGE SCAN
+      </button>
+      <button class="mode-btn" id="tabCamera" onclick="switchMode('camera')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+        </svg>
+        LIVE WEBCAM HUD
+      </button>
+      <button class="mode-btn" id="tabSamples" onclick="switchMode('samples')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+        </svg>
+        SAMPLE SCENARIOS
+      </button>
+    </div>
+
+    <!-- Surveillance Grid -->
+    <div class="surveillance-grid">
+      
+      <!-- Primary Surveillance Stage (Left) -->
+      <div class="cyber-panel hud-brackets">
         
-        <div class="stats-card">
-          <div class="stats-title">Animals Detected</div>
-          <div class="stats-value" id="animalsCount">0</div>
+        <!-- Viewport Overlay -->
+        <div class="viewport-overlay">
+          <div class="hud-badge green" id="viewportStatus">FEED: IDLE // READY</div>
+          <div class="hud-badge" id="hudClock">00:00:00 UTC</div>
         </div>
 
-        <div class="stats-card">
-          <div class="stats-title">Alert Sound</div>
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem;">
-            <span id="soundStatus" style="font-size: 0.9rem;">Enabled</span>
-            <button class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="toggleAudio()">Mute</button>
+        <!-- Scanning Line Animation for Processing -->
+        <div id="scanLine" class="scan-line"></div>
+
+        <!-- Stage Container -->
+        <div class="stage-box" id="stageBox">
+          
+          <!-- Mode 1: Image Upload -->
+          <div id="uploadStage" style="width: 100%;">
+            <div id="dropZone" class="drop-container" onclick="document.getElementById('imageFileInput').click()">
+              <div class="upload-icon-wrapper">
+                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                </svg>
+              </div>
+              <div>
+                <div class="drop-title">DRAG & DROP SURVEILLANCE IMAGE</div>
+                <div class="drop-desc">or click to browse local files (JPG, PNG, WEBP)</div>
+              </div>
+            </div>
+            <img id="processedImg" class="stage-media" style="display: none; margin: 0 auto;" alt="Annotated Detection Result">
+            <input type="file" id="imageFileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+          </div>
+
+          <!-- Mode 2: Live Webcam -->
+          <div id="cameraStage" style="display: none; width: 100%; text-align: center;">
+            <video id="webcamFeed" class="stage-media" autoplay playsinline style="display: none; margin: 0 auto;"></video>
+            <div id="cameraStandby" class="drop-container">
+              <div class="upload-icon-wrapper" style="border-style: solid;">
+                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="drop-title">WEBCAM SURVEILLANCE STANDBY</div>
+                <div class="drop-desc">Initialize optical feed to stream real-time biometric scanning</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 3: Sample Scenarios -->
+          <div id="samplesStage" style="display: none; width: 100%; padding: 1.5rem;">
+            <div class="samples-grid">
+              
+              <!-- Sample 1 -->
+              <div class="sample-card" onclick="runSampleTest('horses')">
+                <div class="sample-thumb-wrapper">
+                  <img src="/api/sample/horses" class="sample-thumb" alt="Pasture Herd" onerror="this.src='/static/sample_horses.jpg'">
+                  <div class="sample-overlay">COCO HERD SCENARIO</div>
+                </div>
+                <div class="sample-info">
+                  <div class="sample-title">Pasture Surveillance: Wild Horses & Bovine</div>
+                  <div class="sample-meta">Multi-target intrusion: 6 detected entities</div>
+                </div>
+              </div>
+
+              <!-- Sample 2 -->
+              <div class="sample-card" onclick="runSampleTest('dog')">
+                <div class="sample-thumb-wrapper">
+                  <img src="/api/sample/dog" class="sample-thumb" alt="Domestic Canine" onerror="this.src='/static/sample_dog.jpg'">
+                  <div class="sample-overlay">DOMESTIC SECTOR</div>
+                </div>
+                <div class="sample-info">
+                  <div class="sample-title">Perimeter Watch: Canine & Feline Presence</div>
+                  <div class="sample-meta">Urban intrusion: Dog (66.1%), Cat (57.9%)</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action Toolbar Controls -->
+        <div class="action-toolbar">
+          
+          <!-- Upload Controls -->
+          <div id="uploadControls" style="display: flex; gap: 0.6rem;">
+            <button class="cyber-btn" onclick="document.getElementById('imageFileInput').click()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+              SELECT IMAGE
+            </button>
+            <button class="cyber-btn cyber-btn-secondary" onclick="resetSurveillanceView()">
+              CLEAR VIEW
+            </button>
+          </div>
+
+          <!-- Camera Controls -->
+          <div id="cameraControls" style="display: none; gap: 0.6rem;">
+            <button class="cyber-btn" id="startCamBtn" onclick="startWebcamSurveillance()">
+              INITIALIZE CAMERA
+            </button>
+            <button class="cyber-btn cyber-btn-danger" id="stopCamBtn" style="display: none;" onclick="stopWebcamSurveillance()">
+              TERMINATE FEED
+            </button>
+          </div>
+
+          <!-- Download Output -->
+          <button class="cyber-btn cyber-btn-secondary" id="downloadBtn" style="display: none;" onclick="downloadAnnotatedImage()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            EXPORT CAPTURE
+          </button>
+
+          <!-- Confidence Filter Slider -->
+          <div class="slider-container">
+            <span class="slider-label">CONFIDENCE THRESHOLD:</span>
+            <input type="range" class="range-input" id="confSlider" min="20" max="80" value="45" oninput="updateConfidence(this.value)">
+            <span id="confValue" style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent-neon);">45%</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Telemetry & Intelligence Sidebar (Right) -->
+      <div class="analytics-hub">
+        
+        <!-- 4 Stat Tiles -->
+        <div class="metrics-grid">
+          <div class="metric-card highlight">
+            <div class="metric-title">TARGETS IN SECTOR</div>
+            <div class="metric-val green" id="metricCount">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">PEAK CONFIDENCE</div>
+            <div class="metric-val" id="metricConfidence">0.0%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">INFERENCE SPEED</div>
+            <div class="metric-val" id="metricLatency">-- ms</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">THREAT PROTOCOL</div>
+            <div class="metric-val" id="metricThreat" style="font-size: 1.15rem; color: #6ee7b7;">STANDBY</div>
           </div>
         </div>
 
-        <div style="flex: 1;">
-          <div class="stats-title" style="margin-bottom: 0.5rem;">Identified Entities</div>
-          <div class="results-list" id="resultsList">
-            <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.5rem 0;">
-              No animals detected yet.
+        <!-- Detected Entities Station -->
+        <div class="cyber-panel" style="padding: 1.25rem;">
+          <div class="section-heading">
+            <span>IDENTIFIED TARGETS</span>
+            <span id="identifiedBadge" class="hud-badge">0 VERIFIED</span>
+          </div>
+          
+          <div class="targets-list" id="targetsList">
+            <div style="color: var(--text-dim); font-size: 0.8rem; font-family: var(--font-mono); text-align: center; padding: 2.5rem 1rem;">
+              OPTICAL SCANNER ACTIVE.<br>NO INTRUSIONS IN SECTOR.
             </div>
           </div>
         </div>
 
-        <div style="border-top: 1px solid var(--card-border); padding-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
-          Protected classes: Elephant, Horse, Bear, Giraffe, Zebra, Dog, Cat, Cow, Sheep, Bird.
+        <!-- Real-Time Activity Log Terminal -->
+        <div class="cyber-panel" style="padding: 1.25rem;">
+          <div class="section-heading">
+            <span>SURVEILLANCE EVENT LOG</span>
+            <span class="hud-badge green">LIVE</span>
+          </div>
+          <div class="log-terminal" id="logTerminal">
+            <div class="log-line">
+              <span class="log-ts">[INITIAL]</span>
+              <span class="log-success">MobileNet-SSD Core Engine Armed.</span>
+            </div>
+            <div class="log-line">
+              <span class="log-ts">[SYSTEM]</span>
+              <span>10 Protected COCO wildlife categories loaded.</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Protected Species Registry -->
+        <div class="cyber-panel" style="padding: 1.25rem;">
+          <div class="section-heading">
+            <span>PROTECTED SPECIES ROSTER</span>
+          </div>
+          <div class="species-pills" id="speciesPills">
+            <span class="species-tag" id="tag-elephant">ELEPHANT</span>
+            <span class="species-tag" id="tag-bear">BEAR</span>
+            <span class="species-tag" id="tag-zebra">ZEBRA</span>
+            <span class="species-tag" id="tag-giraffe">GIRAFFE</span>
+            <span class="species-tag" id="tag-horse">HORSE</span>
+            <span class="species-tag" id="tag-cow">COW</span>
+            <span class="species-tag" id="tag-sheep">SHEEP</span>
+            <span class="species-tag" id="tag-dog">DOG</span>
+            <span class="species-tag" id="tag-cat">CAT</span>
+            <span class="species-tag" id="tag-bird">BIRD</span>
+          </div>
+        </div>
+
       </div>
+
     </div>
   </main>
 
+  <!-- Footer -->
   <footer>
-    Animal Detection & Real-time Alert System &bull; Powered by OpenCV MobileNet-SSD
+    <div>WILDLIFE.AI // DEEP LEARNING MOBILENET-SSD v3 SURVEILLANCE PIPELINE</div>
+    <div>MISSION CONTROL: SECURE &bull; LATENCY OPTIMIZED</div>
   </footer>
 
+  <!-- Application Logic -->
   <script>
-    let audioEnabled = true;
-    let cameraStream = null;
+    // State management
+    let audioArmed = true;
+    let audioUnlocked = false;
+    let lastAlarmTimestamp = 0;
+    const ALARM_COOLDOWN_MS = 2500;
+    let activeStream = null;
     let cameraInterval = null;
-    let isDetecting = false;
-    const alarmAudio = document.getElementById('alarmAudio');
+    let isProcessingFrame = false;
+    let currentThreshold = 0.45;
+    let latestDetectionData = null;
 
+    const alarmAudio = document.getElementById('alarmAudio');
+    const hazardBanner = document.getElementById('hazardBanner');
+    const scanLine = document.getElementById('scanLine');
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('hudClock').innerText = now.toTimeString().split(' ')[0] + ' UTC';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Browser audio unlock on first user click to satisfy modern autoplay restrictions
+    document.addEventListener('click', function unlockAudio() {
+      if (!audioUnlocked) {
+        alarmAudio.play().then(() => {
+          alarmAudio.pause();
+          alarmAudio.currentTime = 0;
+          audioUnlocked = true;
+        }).catch(() => {});
+        document.removeEventListener('click', unlockAudio);
+      }
+    }, { once: true });
+
+    // Audio Mute Toggle
     function toggleAudio() {
-      audioEnabled = !audioEnabled;
-      document.getElementById('soundStatus').innerText = audioEnabled ? 'Enabled' : 'Muted';
-      if (!audioEnabled) alarmAudio.pause();
+      audioArmed = !audioArmed;
+      const btn = document.getElementById('soundBtn');
+      const label = document.getElementById('soundLabel');
+      if (audioArmed) {
+        btn.classList.remove('muted');
+        label.innerText = 'ALARM: ACTIVE';
+        logEvent('SYSTEM', 'Auditory alert dispatched to ARMED status.');
+      } else {
+        btn.classList.add('muted');
+        label.innerText = 'ALARM: MUTED';
+        alarmAudio.pause();
+        logEvent('SYSTEM', 'Auditory alerts SILENCED by operator.');
+      }
     }
 
-    function playAlert() {
-      if (audioEnabled) {
+    // Trigger Alarm Sound
+    function playAlertAudio() {
+      if (!audioArmed) return;
+      const now = Date.now();
+      if (now - lastAlarmTimestamp > ALARM_COOLDOWN_MS) {
+        lastAlarmTimestamp = now;
         alarmAudio.currentTime = 0;
         alarmAudio.play().catch(e => console.log('Audio autoplay prevented:', e));
       }
     }
 
     function dismissAlert() {
-      document.getElementById('alertBanner').style.display = 'none';
+      hazardBanner.style.display = 'none';
       alarmAudio.pause();
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('uploadView').style.display = 'none';
-      document.getElementById('cameraView').style.display = 'none';
-      document.getElementById('samplesView').style.display = 'none';
+    // Event Logger
+    function logEvent(type, message, isAlert = false) {
+      const terminal = document.getElementById('logTerminal');
+      const now = new Date().toTimeString().split(' ')[0];
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.innerHTML = `
+        <span class="log-ts">[${now}]</span>
+        <span class="${isAlert ? 'log-alert' : 'log-success'}">${type}:</span>
+        <span>${message}</span>
+      `;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
 
-      if (tab === 'upload') {
-        document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        document.getElementById('uploadView').style.display = 'block';
-        stopCamera();
-      } else if (tab === 'camera') {
-        document.querySelectorAll('.tab-btn')[1].classList.add('active');
-        document.getElementById('cameraView').style.display = 'block';
-      } else if (tab === 'samples') {
-        document.querySelectorAll('.tab-btn')[2].classList.add('active');
-        document.getElementById('samplesView').style.display = 'block';
-        stopCamera();
+    // Mode Switcher
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('uploadStage').style.display = 'none';
+      document.getElementById('cameraStage').style.display = 'none';
+      document.getElementById('samplesStage').style.display = 'none';
+      document.getElementById('uploadControls').style.display = 'none';
+      document.getElementById('cameraControls').style.display = 'none';
+
+      if (mode === 'upload') {
+        document.getElementById('tabUpload').classList.add('active');
+        document.getElementById('uploadStage').style.display = 'block';
+        document.getElementById('uploadControls').style.display = 'flex';
+        document.getElementById('viewportStatus').innerText = 'MODE: STATIC IMAGE SCAN';
+        stopWebcamSurveillance();
+      } else if (mode === 'camera') {
+        document.getElementById('tabCamera').classList.add('active');
+        document.getElementById('cameraStage').style.display = 'block';
+        document.getElementById('cameraControls').style.display = 'flex';
+        document.getElementById('viewportStatus').innerText = 'MODE: OPTICAL WEBCAM FEED';
+      } else if (mode === 'samples') {
+        document.getElementById('tabSamples').classList.add('active');
+        document.getElementById('samplesStage').style.display = 'block';
+        document.getElementById('viewportStatus').innerText = 'MODE: PRESET VERIFICATION SCENARIOS';
+        stopWebcamSurveillance();
       }
     }
 
-    function updateAnalytics(data) {
-      const countEl = document.getElementById('animalsCount');
-      const listEl = document.getElementById('resultsList');
-      const alertBanner = document.getElementById('alertBanner');
-      const alertText = document.getElementById('alertText');
+    // Update Confidence Slider
+    function updateConfidence(val) {
+      currentThreshold = parseFloat(val) / 100.0;
+      document.getElementById('confValue').innerText = val + '%';
+      logEvent('PARAM', `Confidence threshold calibrated to ${val}%.`);
+    }
+
+    // Render Detection Analytics
+    function applyDetectionTelemetry(data) {
+      latestDetectionData = data;
+      const countEl = document.getElementById('metricCount');
+      const confEl = document.getElementById('metricConfidence');
+      const latencyEl = document.getElementById('metricLatency');
+      const threatEl = document.getElementById('metricThreat');
+      const targetsList = document.getElementById('targetsList');
+      const identifiedBadge = document.getElementById('identifiedBadge');
 
       countEl.innerText = data.count || 0;
+      confEl.innerText = (data.highest_confidence || 0) + '%';
+      latencyEl.innerText = (data.latency_ms || 32) + ' ms';
+
+      // Highlight species tags
+      document.querySelectorAll('.species-tag').forEach(tag => tag.classList.remove('spotted'));
 
       if (data.detected && data.count > 0) {
-        playAlert();
-        alertBanner.style.display = 'flex';
-        const names = [...new Set(data.animals.map(a => a.class.toUpperCase()))].join(', ');
-        alertText.innerText = `Detected: ${names} in frame!`;
+        playAlertAudio();
+        hazardBanner.style.display = 'flex';
 
-        listEl.innerHTML = '';
-        data.animals.forEach(a => {
-          const row = document.createElement('div');
-          row.className = 'result-row';
-          row.innerHTML = `
-            <span class="animal-badge">${a.class.toUpperCase()}</span>
-            <span style="font-weight: 600; color: #a7f3d0;">${a.confidence}%</span>
+        const distinctNames = [...new Set(data.animals.map(a => a.class.toUpperCase()))].join(', ');
+        document.getElementById('hazardTitle').innerText = `TARGET DETECTED: ${distinctNames}`;
+        document.getElementById('hazardDesc').innerText = `${data.count} biological entity/entities verified in target zone. Peak confidence: ${data.highest_confidence}%.`;
+
+        threatEl.innerText = 'HIGH ALERT';
+        threatEl.style.color = 'var(--accent-danger)';
+        identifiedBadge.innerText = `${data.count} VERIFIED`;
+
+        // Render Targets List
+        targetsList.innerHTML = '';
+        data.animals.forEach(animal => {
+          // Highlight species tag
+          const tag = document.getElementById(`tag-${animal.class.toLowerCase()}`);
+          if (tag) tag.classList.add('spotted');
+
+          const item = document.createElement('div');
+          item.className = 'target-item';
+          item.innerHTML = `
+            <div class="target-header">
+              <span class="target-name">${animal.class.toUpperCase()}</span>
+              <span class="threat-pill ${animal.threat || 'MONITORED'}">${animal.threat || 'MONITORED'}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${animal.confidence}%;"></div>
+            </div>
+            <div class="target-meta">
+              <span>CONFIDENCE: ${animal.confidence}%</span>
+              <span>BOUNDS: [${animal.box ? animal.box.join(', ') : '--'}]</span>
+            </div>
           `;
-          listEl.appendChild(row);
+          targetsList.appendChild(item);
         });
+
+        logEvent('INTRUSION', `${data.count} target(s) confirmed: ${distinctNames}`, true);
       } else {
-        alertBanner.style.display = 'none';
-        listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.5rem 0;">No animals detected in this frame.</div>';
+        hazardBanner.style.display = 'none';
+        threatEl.innerText = 'SECURE';
+        threatEl.style.color = 'var(--accent-neon)';
+        identifiedBadge.innerText = '0 VERIFIED';
+        targetsList.innerHTML = `
+          <div style="color: var(--text-dim); font-size: 0.8rem; font-family: var(--font-mono); text-align: center; padding: 2.5rem 1rem;">
+            OPTICAL SCANNER ACTIVE.<br>NO INTRUSIONS IN SECTOR.
+          </div>
+        `;
       }
     }
 
+    // Drag and Drop Handling
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter', 'dragover'].forEach(name => {
+      dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length) handleFileSelect({ target: { files: e.dataTransfer.files } });
+    });
+
+    // File Upload Execution
     function handleFileSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
 
+      logEvent('UPLOAD', `Analyzing ${file.name} (${Math.round(file.size / 1024)} KB)...`);
+      scanLine.style.display = 'block';
+
       const formData = new FormData();
       formData.append('image', file);
+      formData.append('conf', currentThreshold);
 
       fetch('/api/detect', { method: 'POST', body: formData })
         .then(res => res.json())
         .then(data => {
+          scanLine.style.display = 'none';
           if (data.success) {
-            document.getElementById('dropPrompt').style.display = 'none';
-            const img = document.getElementById('imagePreview');
+            document.getElementById('dropZone').style.display = 'none';
+            const img = document.getElementById('processedImg');
             img.src = data.annotated_image;
             img.style.display = 'block';
-            updateAnalytics(data);
+            document.getElementById('downloadBtn').style.display = 'inline-flex';
+            applyDetectionTelemetry(data);
+          } else {
+            alert('Detection error: ' + (data.error || 'Unknown failure'));
           }
         })
-        .catch(err => alert('Detection failed: ' + err));
+        .catch(err => {
+          scanLine.style.display = 'none';
+          alert('Network request failed: ' + err);
+        });
     }
 
-    function runSample(name) {
-      fetch('/api/sample/' + name)
+    // Sample Scenarios Trigger
+    function runSampleTest(scenario) {
+      logEvent('SCENARIO', `Executing baseline test: ${scenario.toUpperCase()}...`);
+      scanLine.style.display = 'block';
+
+      fetch(`/api/sample/${scenario}`)
         .then(res => res.json())
         .then(data => {
+          scanLine.style.display = 'none';
           if (data.success) {
-            document.getElementById('samplePlaceholder').style.display = 'none';
-            const img = document.getElementById('samplePreview');
+            switchMode('upload');
+            document.getElementById('dropZone').style.display = 'none';
+            const img = document.getElementById('processedImg');
             img.src = data.annotated_image;
             img.style.display = 'block';
-            updateAnalytics(data);
+            document.getElementById('downloadBtn').style.display = 'inline-flex';
+            applyDetectionTelemetry(data);
           }
         })
-        .catch(err => alert('Sample test failed: ' + err));
+        .catch(err => {
+          scanLine.style.display = 'none';
+          alert('Sample execution failed: ' + err);
+        });
     }
 
-    function resetView() {
-      document.getElementById('dropPrompt').style.display = 'block';
-      document.getElementById('imagePreview').style.display = 'none';
-      document.getElementById('fileInput').value = '';
-      updateAnalytics({ detected: false, count: 0, animals: [] });
+    // Reset View
+    function resetSurveillanceView() {
+      document.getElementById('dropZone').style.display = 'flex';
+      document.getElementById('processedImg').style.display = 'none';
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('downloadBtn').style.display = 'none';
+      dismissAlert();
+      applyDetectionTelemetry({ detected: false, count: 0, highest_confidence: 0, latency_ms: 0, animals: [] });
+      logEvent('RESET', 'Surveillance viewport cleared.');
     }
 
-    // Live Webcam Implementation
-    async function startCamera() {
+    // Export Annotated Image
+    function downloadAnnotatedImage() {
+      if (latestDetectionData && latestDetectionData.annotated_image) {
+        const link = document.createElement('a');
+        link.download = `wildlife_detection_${Date.now()}.jpg`;
+        link.href = latestDetectionData.annotated_image;
+        link.click();
+        logEvent('EXPORT', 'Annotated surveillance snapshot exported.');
+      }
+    }
+
+    // Real-Time Optical Webcam Processing
+    async function startWebcamSurveillance() {
       try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-        const video = document.getElementById('webcam');
-        video.srcObject = cameraStream;
+        logEvent('OPTICAL', 'Requesting optical camera device clearance...');
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'environment' }
+        });
+
+        const video = document.getElementById('webcamFeed');
+        video.srcObject = activeStream;
         video.style.display = 'block';
-        document.getElementById('cameraPlaceholder').style.display = 'none';
+        document.getElementById('cameraStandby').style.display = 'none';
         document.getElementById('startCamBtn').style.display = 'none';
         document.getElementById('stopCamBtn').style.display = 'inline-flex';
+        document.getElementById('viewportStatus').innerText = 'FEED: LIVE WEBCAM // ACTIVE';
+        document.getElementById('viewportStatus').classList.add('green');
 
-        const canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 480;
-        const ctx = canvas.getContext('2d');
+        logEvent('OPTICAL', 'Webcam stream established at 640x480 resolution.');
+
+        const offscreenCanvas = document.createElement('canvas');
+        offscreenCanvas.width = 640;
+        offscreenCanvas.height = 480;
+        const ctx = offscreenCanvas.getContext('2d');
 
         cameraInterval = setInterval(() => {
-          if (isDetecting || !cameraStream) return;
-          isDetecting = true;
+          if (isProcessingFrame || !activeStream) return;
+          isProcessingFrame = true;
+
           ctx.drawImage(video, 0, 0, 640, 480);
-          const b64 = canvas.toDataURL('image/jpeg', 0.7);
+          const b64 = offscreenCanvas.toDataURL('image/jpeg', 0.65);
 
           fetch('/api/detect', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: b64 })
+            body: JSON.stringify({ image: b64, conf: currentThreshold })
           })
           .then(res => res.json())
           .then(data => {
             if (data.success) {
-              updateAnalytics(data);
+              applyDetectionTelemetry(data);
             }
           })
-          .catch(e => console.log('Live detection error:', e))
-          .finally(() => { isDetecting = false; });
-        }, 800);
+          .catch(err => console.log('Frame inference exception:', err))
+          .finally(() => { isProcessingFrame = false; });
+        }, 650);
 
       } catch (err) {
-        alert('Could not access webcam: ' + err.message);
+        logEvent('ERROR', `Webcam clearance rejected: ${err.message}`, true);
+        alert(`Camera access denied or unavailable: ${err.message}\nPlease ensure camera permissions are permitted.`);
       }
     }
 
-    function stopCamera() {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
+    function stopWebcamSurveillance() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(track => track.stop());
+        activeStream = null;
       }
       if (cameraInterval) {
         clearInterval(cameraInterval);
         cameraInterval = null;
       }
-      document.getElementById('webcam').style.display = 'none';
-      document.getElementById('cameraPlaceholder').style.display = 'block';
+      document.getElementById('webcamFeed').style.display = 'none';
+      document.getElementById('cameraStandby').style.display = 'flex';
       document.getElementById('startCamBtn').style.display = 'inline-flex';
       document.getElementById('stopCamBtn').style.display = 'none';
+      document.getElementById('viewportStatus').innerText = 'FEED: IDLE // READY';
       dismissAlert();
+      logEvent('OPTICAL', 'Webcam surveillance stream terminated.');
     }
   </script>
 </body>
