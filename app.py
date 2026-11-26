@@ -36,10 +36,10 @@ TAXONOMY_META = {
     'cow': {'category': 'Bovine Livestock', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
     'zebra': {'category': 'Wild Equine', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
     'giraffe': {'category': 'Large Herbivore', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
-    'sheep': {'category': 'Small Livestock', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
-    'dog': {'category': 'Canine Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
-    'cat': {'category': 'Feline Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
-    'bird': {'category': 'Avian Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'}
+    'sheep': {'category': 'Small Livestock', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'},
+    'dog': {'category': 'Canine Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'},
+    'cat': {'category': 'Feline Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'},
+    'bird': {'category': 'Avian Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'}
 }
 
 # Load class names
@@ -77,7 +77,7 @@ def format_voice_alerts(animals_list):
 
 
 def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_objects=None):
-    """Run MobileNet-SSD detection and return enterprise-grade telemetry with voice metadata."""
+    """Run MobileNet-SSD detection and return cinematic AI HUD telemetry."""
     if target_objects is None:
         target_objects = DEFAULT_ANIMALS
 
@@ -90,9 +90,9 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
     animals_found = []
     annotated = img.copy()
 
-    # Electric Blue in BGR: (246, 130, 59) -> RGB #3b82f6
-    BOX_COLOR = (246, 130, 59)
-    TAG_BG_COLOR = (24, 20, 15)
+    # Cinematic Neon Cyan in BGR format: (255, 229, 0) -> RGB #00e5ff (Matches the reference poster!)
+    BOX_COLOR = (255, 229, 0)
+    TAG_BG_COLOR = (12, 10, 4)
 
     if len(classIds) != 0:
         for classId, confidence, box in zip(classIds.flatten(), confs.flatten(), bbox):
@@ -100,7 +100,7 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
                 continue
             className = classNames[classId - 1]
             if className in target_objects:
-                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'})
+                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'})
                 animals_found.append({
                     "class": className,
                     "confidence": round(float(confidence) * 100, 1),
@@ -113,26 +113,26 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
 
                 bx, by, bw, bh = box
                 
-                # Refined 2px border in electric blue
+                # Neon Cyan Bounding Box (2px)
                 cv2.rectangle(annotated, (bx, by), (bx + bw, by + bh), color=BOX_COLOR, thickness=2)
 
-                # Modern corner accents
-                c_len = min(16, bw // 4, bh // 4)
-                cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 200, 100), 2)
-                cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 200, 100), 2)
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (255, 200, 100), 2)
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (255, 200, 100), 2)
+                # Poster-style HUD Corner Brackets
+                c_len = min(20, bw // 4, bh // 4)
+                cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 255, 255), 2)
+                cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 255, 255), 2)
+                cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (255, 255, 255), 2)
+                cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (255, 255, 255), 2)
 
-                # Crisp pill label
-                label = f"{className.upper()}  {round(confidence * 100, 1)}%"
-                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
+                # Poster-style Label Pill: e.g. "Elephant 98.7%"
+                label = f"{className.capitalize()} {round(confidence * 100, 1)}%"
+                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
                 y1 = max(by - 6, 20)
                 cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), TAG_BG_COLOR, -1)
                 cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), BOX_COLOR, 1)
-                cv2.putText(annotated, label, (bx + 5, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
+                cv2.putText(annotated, label, (bx + 5, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
 
     # Encode annotated image as JPEG base64
-    _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+    _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
     img_b64 = base64.b64encode(buffer).decode('utf-8')
 
     # Standardized voice alert (always strictly "Alert! Animal detected!")
@@ -228,7 +228,8 @@ def sample_api(name):
     try:
         valid_samples = {
             "horses": os.path.join(BASE_DIR, "sample_horses.jpg"),
-            "dog": os.path.join(BASE_DIR, "sample_dog.jpg")
+            "dog": os.path.join(BASE_DIR, "sample_dog.jpg"),
+            "animals": os.path.join(BASE_DIR, "sample_animals.jpg")
         }
 
         file_path = valid_samples.get(name.lower())
@@ -263,5 +264,5 @@ def sample_api(name):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"Starting Enterprise Animal Detection Web Server on http://localhost:{port}")
+    print(f"Starting Cinematic Animal Detection Web Server on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
