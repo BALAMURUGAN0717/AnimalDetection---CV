@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>FaunaSense AI — Enterprise Wildlife Detection & Threat Telemetry</title>
+  <title>FaunaSense AI — Enterprise Wildlife Detection & Smart Voice Alert System</title>
   
   <!-- Premium Typography: Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 
   <style>
     :root {
-      /* Palette: Enterprise Graphite & Electric Blue */
+      /* Enterprise Graphite & Electric Blue Palette */
       --bg-base: #090d16;
       --bg-surface: #0f1523;
       --bg-surface-elevated: #151c2e;
@@ -114,18 +114,14 @@
       font-size: 0.7rem;
       font-weight: 600;
       font-family: var(--font-mono);
-      padding: 0.2rem 0.5rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 20px;
       background: var(--bg-surface-elevated);
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
-    }
-
-    .badge-pill.status {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      color: #cbd5e1;
     }
 
     .dot-live {
@@ -139,7 +135,7 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
 
     /* Sound Controller Pill */
@@ -168,6 +164,12 @@
       border-color: rgba(239, 68, 68, 0.3);
       color: #fca5a5;
       background: var(--state-danger-bg);
+    }
+
+    .audio-btn.voice-active {
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      background: var(--accent-blue-subtle);
     }
 
     /* Subheader Breadcrumbs & Title */
@@ -254,12 +256,12 @@
 
     .workspace-grid {
       display: grid;
-      grid-template-columns: 1fr 390px;
+      grid-template-columns: 1fr 410px;
       gap: 1.5rem;
       align-items: start;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1140px) {
       .workspace-grid {
         grid-template-columns: 1fr;
       }
@@ -609,6 +611,89 @@
       justify-content: space-between;
     }
 
+    /* Smart Audio & Voice Intelligence Panel */
+    .voice-control-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .toggle-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Switch Styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .25s;
+      border-radius: 22px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-blue);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+
+    .voice-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
     /* Identified Target Rows */
     .targets-table {
       display: flex;
@@ -723,6 +808,10 @@
       color: #f87171;
     }
 
+    .log-voice {
+      color: #93c5fd;
+    }
+
     .log-info {
       color: #60a5fa;
     }
@@ -806,7 +895,7 @@
 </head>
 <body>
 
-  <!-- Audio Alert -->
+  <!-- Audio Alert Chime (Existing alarm.wav integration) -->
   <audio id="alarmAudio" src="/alarm.wav" preload="auto"></audio>
 
   <!-- Top Enterprise Navbar -->
@@ -820,18 +909,22 @@
         </div>
         <span class="brand-name">FaunaSense AI</span>
       </a>
-      <span class="badge-pill status">
+      <span class="badge-pill">
         <span class="dot-live"></span>
         <span>SSD-MobileNet v3</span>
+      </span>
+      <span class="badge-pill" id="voiceEngineBadge" style="color: #93c5fd;">
+        <span>AI Voice: Online</span>
       </span>
     </div>
 
     <div class="nav-right">
-      <button class="audio-btn" id="audioToggleBtn" onclick="toggleAudioAlert()">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Master Sound Controller -->
+      <button class="audio-btn voice-active" id="masterAudioBtn" onclick="toggleMasterAudio()">
+        <svg id="audioIcon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.414 0-.75-.336-.75-.75V8.999c0-.414.336-.75.75-.75h2.24z"/>
         </svg>
-        <span id="audioStatusText">Auditory Alerts: Armed</span>
+        <span id="masterAudioLabel">Alerts: Active</span>
       </button>
     </div>
   </header>
@@ -839,8 +932,8 @@
   <!-- Sub-Header Page Controls -->
   <div class="app-header">
     <div class="title-area">
-      <h1>Wildlife Detection & Telemetry Workspace</h1>
-      <p>Automated multi-species visual classification, confidence telemetry, and perimeter intrusion dispatch.</p>
+      <h1>Wildlife Detection & Smart Voice Alert System</h1>
+      <p>Real-time visual biometrics, intelligent English voice announcements, and perimeter intrusion telemetry.</p>
     </div>
 
     <div class="header-actions">
@@ -1002,7 +1095,7 @@
 
       </div>
 
-      <!-- Right Column: Analytics & Target Telemetry -->
+      <!-- Right Column: Analytics & Smart Audio Settings -->
       <div class="analytics-col">
         
         <!-- KPI Metric Strip (4 Cards) -->
@@ -1020,8 +1113,74 @@
             <div class="kpi-val" id="kpiLatency">-- ms</div>
           </div>
           <div class="kpi-tile">
-            <div class="kpi-title">Alert Status</div>
-            <div class="kpi-val" id="kpiState" style="font-size: 1.15rem; color: #10b981;">STANDBY</div>
+            <div class="kpi-title">Voice System</div>
+            <div class="kpi-val" id="kpiVoiceStatus" style="font-size: 1.15rem; color: #60a5fa;">ARMED</div>
+          </div>
+        </div>
+
+        <!-- Smart Audio & Voice Intelligence Controls -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>Audio & Voice Intelligence</span>
+            <span class="badge-pill" id="audioMasterStatusBadge">All Enabled</span>
+          </div>
+
+          <div class="voice-control-box">
+            
+            <!-- Voice Announcement Toggle -->
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Natural Voice Announcements</span>
+                <span class="toggle-desc">Speaks "Alert! [Animal] detected!" in clear English</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="voiceToggle" checked onchange="handleVoiceToggle(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Siren Sound Toggle -->
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Warning Chime (alarm.wav)</span>
+                <span class="toggle-desc">Plays high-pitch alarm siren on target intrusion</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="sirenToggle" checked onchange="handleSirenToggle(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Cooldown Interval -->
+            <div class="toggle-row" style="padding-top: 0.35rem; border-top: 1px solid var(--border-subtle);">
+              <div class="toggle-info">
+                <span class="toggle-name">Continuous Alert Cooldown</span>
+                <span class="toggle-desc">Prevents repeating announcements while animal remains present</span>
+              </div>
+              <select id="cooldownSelect" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.75rem;" onchange="handleCooldownChange(this.value)">
+                <option value="10">10 Seconds</option>
+                <option value="15" selected>15 Seconds</option>
+                <option value="30">30 Seconds</option>
+                <option value="60">60 Seconds</option>
+              </select>
+            </div>
+
+            <!-- Test Action Buttons -->
+            <div class="voice-options-grid">
+              <button class="btn btn-secondary" style="font-size: 0.74rem; justify-content: center;" onclick="testVoiceAlert()">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.414 0-.75-.336-.75-.75V8.999c0-.414.336-.75.75-.75h2.24z"/>
+                </svg>
+                Test Voice
+              </button>
+              <button class="btn btn-secondary" style="font-size: 0.74rem; justify-content: center;" onclick="testSirenAlert()">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                </svg>
+                Test Siren
+              </button>
+            </div>
+
           </div>
         </div>
 
@@ -1042,7 +1201,7 @@
         <!-- Real-Time Activity Audit Trail -->
         <div class="section-card">
           <div class="section-title">
-            <span>Inference Activity Log</span>
+            <span>Inference & Voice Audit Log</span>
             <span class="badge-pill status"><span class="dot-live"></span> Live</span>
           </div>
           <div class="audit-log" id="auditLog">
@@ -1051,8 +1210,8 @@
               <span class="log-info">Inference engine initialized &bull; MobileNet-SSD v3.</span>
             </div>
             <div class="log-entry">
-              <span class="log-time">[READY]</span>
-              <span>10 Protected COCO wildlife classes loaded into memory.</span>
+              <span class="log-time">[VOICE]</span>
+              <span class="log-voice">Smart English Voice Announcement Engine Armed.</span>
             </div>
           </div>
         </div>
@@ -1082,87 +1241,322 @@
 
   <!-- Enterprise Footer -->
   <footer>
-    <div>FaunaSense AI &bull; Production Inference Pipeline &bull; MobileNet-SSD v3</div>
-    <div>Telemetry Latency: Optimized &bull; Audio Dispatch: Armed</div>
+    <div>FaunaSense AI &bull; Intelligent Animal Detection & Voice Alert Engine</div>
+    <div>Model: MobileNet-SSD v3 &bull; Natural Speech Synthesis: Active</div>
   </footer>
 
-  <!-- Application Logic -->
+  <!-- Smart Voice Alert Engine & Application Logic -->
   <script>
-    let audioAlertsActive = true;
-    let audioPermitted = false;
-    let lastAudioTriggerTime = 0;
-    const AUDIO_COOLDOWN_MS = 2500;
+    /**
+     * Smart Voice Alert Engine
+     * Handles natural English voice announcements, intelligent per-animal cooldowns,
+     * non-overlapping queueing, and integration with the alarm siren.
+     */
+    class SmartVoiceAlertSystem {
+      constructor() {
+        this.masterMuted = false;
+        this.voiceEnabled = true;
+        this.sirenEnabled = true;
+        this.cooldownSeconds = 15; // default continuous cooldown
+        
+        // Cooldown maps: { 'elephant': timestamp, 'horse': timestamp, ... }
+        this.lastAnnouncementTimes = {};
+        this.lastSirenTimestamp = 0;
+        this.sirenCooldownMs = 3000;
+
+        // Web Speech synthesis
+        this.speechQueue = [];
+        this.isProcessingQueue = false;
+        this.selectedVoice = null;
+        this.alarmAudio = document.getElementById('alarmAudio');
+
+        // Threat priority ranking
+        this.priorityRanking = {
+          'elephant': 1, 'bear': 1,
+          'horse': 2, 'cow': 2, 'zebra': 2, 'giraffe': 2,
+          'dog': 3, 'cat': 3, 'sheep': 3, 'bird': 3
+        };
+
+        this.initVoiceSynthesis();
+      }
+
+      initVoiceSynthesis() {
+        if (!('speechSynthesis' in window)) {
+          console.warn('Web Speech API is not supported in this browser.');
+          return;
+        }
+
+        const assignVoice = () => {
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices.length) return;
+
+          // Select natural, clear professional English voice
+          this.selectedVoice = 
+            voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Neural'))) ||
+            voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) ||
+            voices.find(v => v.lang.startsWith('en') && v.name.includes('Microsoft')) ||
+            voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB') ||
+            voices.find(v => v.lang.startsWith('en')) ||
+            voices[0];
+
+          if (this.selectedVoice) {
+            console.log(`[SmartVoice] Assigned voice: ${this.selectedVoice.name} (${this.selectedVoice.lang})`);
+          }
+        };
+
+        assignVoice();
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+          window.speechSynthesis.onvoiceschanged = assignVoice;
+        }
+      }
+
+      // Check if animal is eligible under the cooldown policy
+      isAnimalEligible(animalName, now) {
+        const lastTime = this.lastAnnouncementTimes[animalName.toLowerCase()] || 0;
+        return (now - lastTime >= this.cooldownSeconds * 1000);
+      }
+
+      recordAnnouncement(animalName, now) {
+        this.lastAnnouncementTimes[animalName.toLowerCase()] = now;
+      }
+
+      // Play Warning Siren (alarm.wav)
+      playSirenAlert() {
+        if (this.masterMuted || !this.sirenEnabled) return;
+        const now = Date.now();
+        if (now - this.lastSirenTimestamp > this.sirenCooldownMs) {
+          this.lastSirenTimestamp = now;
+          this.alarmAudio.currentTime = 0;
+          this.alarmAudio.play().catch(e => console.log('[Audio] Siren autoplay blocked:', e));
+        }
+      }
+
+      // Announce text phrase with Web Speech API
+      speakPhrase(text, isPriority = false) {
+        if (this.masterMuted || !this.voiceEnabled) return;
+        if (!('speechSynthesis' in window)) return;
+
+        if (isPriority) {
+          window.speechSynthesis.cancel();
+          this.speechQueue = [];
+        }
+
+        this.speechQueue.push(text);
+        this.processQueue();
+      }
+
+      processQueue() {
+        if (this.isProcessingQueue || !this.speechQueue.length) return;
+        this.isProcessingQueue = true;
+
+        const phrase = this.speechQueue.shift();
+        const utterance = new SpeechSynthesisUtterance(phrase);
+        if (this.selectedVoice) {
+          utterance.voice = this.selectedVoice;
+        }
+        utterance.rate = 1.02; // natural pace
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+
+        utterance.onend = () => {
+          setTimeout(() => {
+            this.isProcessingQueue = false;
+            this.processQueue();
+          }, 350); // slight pause between queued announcements
+        };
+
+        utterance.onerror = (e) => {
+          console.warn('[SmartVoice] Utterance error:', e);
+          this.isProcessingQueue = false;
+          this.processQueue();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      // Smart multi-animal evaluation
+      handleDetections(animals, isLiveStream = false) {
+        if (!animals || !animals.length) return;
+        if (this.masterMuted) return;
+
+        const now = Date.now();
+
+        // Deduplicate detected animal classes
+        const uniqueAnimals = [...new Set(animals.map(a => a.class.toLowerCase()))];
+
+        // Filter for animals whose cooldown has passed
+        const eligible = isLiveStream 
+          ? uniqueAnimals.filter(name => this.isAnimalEligible(name, now))
+          : uniqueAnimals; // Image upload announces on processing
+
+        if (!eligible.length) {
+          // All detected animals are currently on continuous cooldown (no voice spam)
+          return;
+        }
+
+        // Mark as announced
+        eligible.forEach(name => this.recordAnnouncement(name, now));
+
+        // Sort eligible animals by priority rank
+        eligible.sort((a, b) => (this.priorityRanking[a] || 3) - (this.priorityRanking[b] || 3));
+
+        // Step 1: Trigger Siren Chime first if enabled
+        this.playSirenAlert();
+
+        // Step 2: Formulate natural announcement
+        if (eligible.length === 1) {
+          const animalName = eligible[0].charAt(0).toUpperCase() + eligible[0].slice(1);
+          const phrase = `Alert! ${animalName} detected!`;
+          this.speakPhrase(phrase);
+          appendLog('VOICE', `Announced: "${phrase}"`);
+        } else if (eligible.length === 2) {
+          const name1 = eligible[0].charAt(0).toUpperCase() + eligible[0].slice(1);
+          const name2 = eligible[1].charAt(0).toUpperCase() + eligible[1].slice(1);
+          const phrase = `Alert! ${name1} and ${name2} detected!`;
+          this.speakPhrase(phrase);
+          appendLog('VOICE', `Announced: "${phrase}"`);
+        } else {
+          // 3 or more: Announce distinct alerts sequentially
+          eligible.forEach(name => {
+            const animalName = name.charAt(0).toUpperCase() + name.slice(1);
+            const phrase = `Alert! ${animalName} detected!`;
+            this.speakPhrase(phrase);
+          });
+          appendLog('VOICE', `Queued sequential alerts for: ${eligible.join(', ')}`);
+        }
+      }
+
+      // Cancel all pending speech immediately
+      silenceAll() {
+        this.speechQueue = [];
+        this.isProcessingQueue = false;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        this.alarmAudio.pause();
+        this.alarmAudio.currentTime = 0;
+      }
+    }
+
+    // Initialize Voice Alert System
+    const voiceAlertEngine = new SmartVoiceAlertSystem();
+
+    // DOM Elements
+    const alarmAudio = document.getElementById('alarmAudio');
+    const threatBanner = document.getElementById('threatBanner');
+    const linearLoader = document.getElementById('linearLoader');
+
     let cameraMediaStream = null;
     let streamInterval = null;
     let isAnalyzingFrame = false;
     let userConfidence = 0.45;
     let activeResultCache = null;
 
-    const alarmAudio = document.getElementById('alarmAudio');
-    const threatBanner = document.getElementById('threatBanner');
-    const linearLoader = document.getElementById('linearLoader');
-
-    // Unlock browser audio upon initial user interaction
-    document.addEventListener('click', function userInteractionAudioUnlock() {
-      if (!audioPermitted) {
-        alarmAudio.play().then(() => {
-          alarmAudio.pause();
-          alarmAudio.currentTime = 0;
-          audioPermitted = true;
-        }).catch(() => {});
-        document.removeEventListener('click', userInteractionAudioUnlock);
+    // Browser audio & speech unlock on initial user gesture
+    document.addEventListener('click', function unlockAudioAndSpeech() {
+      alarmAudio.play().then(() => {
+        alarmAudio.pause();
+        alarmAudio.currentTime = 0;
+      }).catch(() => {});
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.resume();
       }
+      document.removeEventListener('click', unlockAudioAndSpeech);
     }, { once: true });
 
-    // Mute / Unmute Audio Controller
-    function toggleAudioAlert() {
-      audioAlertsActive = !audioAlertsActive;
-      const btn = document.getElementById('audioToggleBtn');
-      const text = document.getElementById('audioStatusText');
-      if (audioAlertsActive) {
-        btn.classList.remove('muted');
-        text.innerText = 'Auditory Alerts: Armed';
-        appendLog('SYSTEM', 'Auditory alerts armed by operator.');
+    // Master Audio Toggle
+    function toggleMasterAudio() {
+      voiceAlertEngine.masterMuted = !voiceAlertEngine.masterMuted;
+      const btn = document.getElementById('masterAudioBtn');
+      const label = document.getElementById('masterAudioLabel');
+      const badge = document.getElementById('audioMasterStatusBadge');
+      const kpiStatus = document.getElementById('kpiVoiceStatus');
+
+      if (voiceAlertEngine.masterMuted) {
+        voiceAlertEngine.silenceAll();
+        btn.className = 'audio-btn muted';
+        label.innerText = 'Alerts: Muted';
+        badge.innerText = 'All Muted';
+        badge.style.color = '#fca5a5';
+        kpiStatus.innerText = 'MUTED';
+        kpiStatus.style.color = 'var(--state-danger)';
+        appendLog('SYSTEM', 'Master mute engaged &bull; All alerts silenced.');
       } else {
-        btn.classList.add('muted');
-        text.innerText = 'Auditory Alerts: Silenced';
-        alarmAudio.pause();
-        appendLog('SYSTEM', 'Auditory alerts silenced.');
+        btn.className = 'audio-btn voice-active';
+        label.innerText = 'Alerts: Active';
+        badge.innerText = 'All Enabled';
+        badge.style.color = '#93c5fd';
+        kpiStatus.innerText = 'ARMED';
+        kpiStatus.style.color = '#60a5fa';
+        appendLog('SYSTEM', 'Master alerts armed.');
       }
     }
 
-    // Play Alert with Cooldown
-    function triggerAudioAlert() {
-      if (!audioAlertsActive) return;
-      const now = Date.now();
-      if (now - lastAudioTriggerTime > AUDIO_COOLDOWN_MS) {
-        lastAudioTriggerTime = now;
-        alarmAudio.currentTime = 0;
-        alarmAudio.play().catch(e => console.log('Audio autoplay prevented:', e));
+    // Granular Voice Toggle
+    function handleVoiceToggle(checked) {
+      voiceAlertEngine.voiceEnabled = checked;
+      if (!checked && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
       }
+      document.getElementById('voiceEngineBadge').innerText = checked ? 'AI Voice: Online' : 'AI Voice: Off';
+      document.getElementById('voiceEngineBadge').style.color = checked ? '#93c5fd' : 'var(--text-muted)';
+      appendLog('CONFIG', `Voice announcements ${checked ? 'enabled' : 'disabled'}.`);
+    }
+
+    // Granular Siren Toggle
+    function handleSirenToggle(checked) {
+      voiceAlertEngine.sirenEnabled = checked;
+      if (!checked) {
+        alarmAudio.pause();
+        alarmAudio.currentTime = 0;
+      }
+      appendLog('CONFIG', `Warning siren ${checked ? 'enabled' : 'disabled'}.`);
+    }
+
+    // Cooldown Selector
+    function handleCooldownChange(seconds) {
+      voiceAlertEngine.cooldownSeconds = parseInt(seconds, 10);
+      appendLog('CONFIG', `Continuous detection cooldown set to ${seconds}s.`);
+    }
+
+    // Test Voice Alert
+    function testVoiceAlert() {
+      voiceAlertEngine.speakPhrase("Alert! Smart voice announcement system is operational.", true);
+      appendLog('TEST', 'Executed voice alert test: "Alert! Smart voice announcement system is operational."');
+    }
+
+    // Test Siren Alert
+    function testSirenAlert() {
+      alarmAudio.currentTime = 0;
+      alarmAudio.play().catch(e => console.log('Audio error:', e));
+      appendLog('TEST', 'Executed warning siren (alarm.wav) audio test.');
     }
 
     function dismissThreatAlert() {
       threatBanner.style.display = 'none';
-      alarmAudio.pause();
+      voiceAlertEngine.silenceAll();
     }
 
-    // Chronological Activity Log
+    // Activity Logger
     function appendLog(category, message, isAlert = false) {
       const log = document.getElementById('auditLog');
       const time = new Date().toTimeString().split(' ')[0];
       const entry = document.createElement('div');
       entry.className = 'log-entry';
+      let cls = 'log-info';
+      if (isAlert) cls = 'log-alert';
+      else if (category === 'VOICE') cls = 'log-voice';
+      
       entry.innerHTML = `
         <span class="log-time">[${time}]</span>
-        <span class="${isAlert ? 'log-alert' : 'log-info'}">${category}:</span>
+        <span class="${cls}">${category}:</span>
         <span>${message}</span>
       `;
       log.appendChild(entry);
       log.scrollTop = log.scrollHeight;
     }
 
-    // Workspace Mode Switcher
+    // Mode Switcher
     function changeWorkspaceMode(mode) {
       document.querySelectorAll('.tab-item').forEach(btn => btn.classList.remove('active'));
       document.getElementById('uploadStage').style.display = 'none';
@@ -1195,12 +1589,11 @@
     }
 
     // Render Telemetry & UI
-    function renderInferenceResults(data) {
+    function renderInferenceResults(data, isLiveFeed = false) {
       activeResultCache = data;
       const countEl = document.getElementById('kpiCount');
       const confEl = document.getElementById('kpiConfidence');
       const latencyEl = document.getElementById('kpiLatency');
-      const stateEl = document.getElementById('kpiState');
       const targetsContainer = document.getElementById('targetsContainer');
       const targetCountBadge = document.getElementById('targetCountBadge');
 
@@ -1212,21 +1605,17 @@
       document.querySelectorAll('.tax-pill').forEach(p => p.classList.remove('active'));
 
       if (data.detected && data.count > 0) {
-        triggerAudioAlert();
         threatBanner.style.display = 'flex';
 
         const distinctSpecies = [...new Set(data.animals.map(a => a.class.charAt(0).toUpperCase() + a.class.slice(1)))].join(', ');
         document.getElementById('threatHeadline').innerText = `Intrusion Verified: ${distinctSpecies}`;
-        document.getElementById('threatSubtext').innerText = `${data.count} entity/entities identified with up to ${data.highest_confidence}% confidence.`;
+        document.getElementById('threatSubtext').innerText = `${data.count} biological target(s) identified with peak ${data.highest_confidence}% confidence.`;
 
-        stateEl.innerText = 'HIGH ALERT';
-        stateEl.style.color = 'var(--state-danger)';
         targetCountBadge.innerText = `${data.count} Verified`;
 
         // Render target rows
         targetsContainer.innerHTML = '';
         data.animals.forEach(animal => {
-          // Highlight taxonomy badge
           const pill = document.getElementById(`pill-${animal.class.toLowerCase()}`);
           if (pill) pill.classList.add('active');
 
@@ -1248,11 +1637,11 @@
           targetsContainer.appendChild(row);
         });
 
-        appendLog('DETECTION', `${data.count} target(s) confirmed: ${distinctSpecies}`, true);
+        // Trigger Smart Voice & Siren Alerts
+        voiceAlertEngine.handleDetections(data.animals, isLiveFeed);
+
       } else {
         threatBanner.style.display = 'none';
-        stateEl.innerText = 'SECURE';
-        stateEl.style.color = '#10b981';
         targetCountBadge.innerText = '0 Verified';
         targetsContainer.innerHTML = `
           <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 2.25rem 1rem;">
@@ -1296,7 +1685,7 @@
             img.src = data.annotated_image;
             img.style.display = 'block';
             document.getElementById('exportBtn').style.display = 'inline-flex';
-            renderInferenceResults(data);
+            renderInferenceResults(data, false);
           } else {
             alert('Analysis error: ' + (data.error || 'Failed to process media'));
           }
@@ -1323,7 +1712,7 @@
             img.src = data.annotated_image;
             img.style.display = 'block';
             document.getElementById('exportBtn').style.display = 'inline-flex';
-            renderInferenceResults(data);
+            renderInferenceResults(data, false);
           }
         })
         .catch(err => {
@@ -1357,7 +1746,7 @@
     // Real-Time Optical Webcam Feed
     async function startWebcamCapture() {
       try {
-        appendLog('OPTICAL', 'Requesting webcam media access...');
+        appendLog('OPTICAL', 'Requesting webcam media clearance...');
         cameraMediaStream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'environment' }
         });
@@ -1391,7 +1780,7 @@
           .then(res => res.json())
           .then(data => {
             if (data.success) {
-              renderInferenceResults(data);
+              renderInferenceResults(data, true); // true = live stream cooldown logic
             }
           })
           .catch(err => console.log('Live inference error:', err))

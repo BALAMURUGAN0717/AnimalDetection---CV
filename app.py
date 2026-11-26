@@ -28,18 +28,18 @@ DEFAULT_ANIMALS = [
     'elephant', 'bear', 'zebra', 'giraffe'
 ]
 
-# Professional classification taxonomy
+# Threat priority hierarchy: CRITICAL (1) > ELEVATED (2) > MONITORED (3)
 TAXONOMY_META = {
-    'elephant': {'category': 'Apex Megaherbivore', 'risk': 'CRITICAL', 'color': '#ef4444'},
-    'bear': {'category': 'Apex Predator', 'risk': 'CRITICAL', 'color': '#ef4444'},
-    'horse': {'category': 'Equine Herbivore', 'risk': 'ELEVATED', 'color': '#f59e0b'},
-    'cow': {'category': 'Bovine Livestock', 'risk': 'ELEVATED', 'color': '#f59e0b'},
-    'zebra': {'category': 'Wild Equine', 'risk': 'ELEVATED', 'color': '#f59e0b'},
-    'giraffe': {'category': 'Large Herbivore', 'risk': 'ELEVATED', 'color': '#f59e0b'},
-    'sheep': {'category': 'Small Livestock', 'risk': 'MONITORED', 'color': '#3b82f6'},
-    'dog': {'category': 'Canine Domestic', 'risk': 'MONITORED', 'color': '#3b82f6'},
-    'cat': {'category': 'Feline Domestic', 'risk': 'MONITORED', 'color': '#3b82f6'},
-    'bird': {'category': 'Avian Wildlife', 'risk': 'MONITORED', 'color': '#3b82f6'}
+    'elephant': {'category': 'Apex Megaherbivore', 'risk': 'CRITICAL', 'priority': 1, 'color': '#ef4444'},
+    'bear': {'category': 'Apex Predator', 'risk': 'CRITICAL', 'priority': 1, 'color': '#ef4444'},
+    'horse': {'category': 'Equine Herbivore', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
+    'cow': {'category': 'Bovine Livestock', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
+    'zebra': {'category': 'Wild Equine', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
+    'giraffe': {'category': 'Large Herbivore', 'risk': 'ELEVATED', 'priority': 2, 'color': '#f59e0b'},
+    'sheep': {'category': 'Small Livestock', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
+    'dog': {'category': 'Canine Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
+    'cat': {'category': 'Feline Domestic', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'},
+    'bird': {'category': 'Avian Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'}
 }
 
 # Load class names
@@ -64,8 +64,47 @@ def get_model():
     return net
 
 
+def format_voice_alerts(animals_list):
+    """
+    Formulates professional, natural English voice announcements
+    ordered by threat priority.
+    """
+    if not animals_list:
+        return "", []
+
+    # Deduplicate while preserving highest confidence and threat priority
+    distinct_classes = []
+    seen = set()
+    
+    # Sort animals by threat priority first (1=Critical, 2=Elevated, 3=Monitored), then confidence
+    sorted_animals = sorted(
+        animals_list,
+        key=lambda a: (TAXONOMY_META.get(a['class'], {}).get('priority', 3), -a['confidence'])
+    )
+
+    for a in sorted_animals:
+        c = a['class'].lower()
+        if c not in seen:
+            seen.add(c)
+            distinct_classes.append(c)
+
+    # Generate individual speech items for sequential queueing
+    speech_items = [f"Alert! {name.capitalize()} detected!" for name in distinct_classes]
+
+    # Generate unified combined announcement
+    if len(distinct_classes) == 1:
+        combined = f"Alert! {distinct_classes[0].capitalize()} detected!"
+    elif len(distinct_classes) == 2:
+        combined = f"Alert! {distinct_classes[0].capitalize()} and {distinct_classes[1].capitalize()} detected!"
+    else:
+        first_two = f"{distinct_classes[0].capitalize()}, {distinct_classes[1].capitalize()}"
+        combined = f"Alert! Multiple animals detected, including {first_two}, and others!"
+
+    return combined, speech_items
+
+
 def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_objects=None):
-    """Run MobileNet-SSD detection and return enterprise-grade telemetry."""
+    """Run MobileNet-SSD detection and return enterprise-grade telemetry with voice metadata."""
     if target_objects is None:
         target_objects = DEFAULT_ANIMALS
 
@@ -88,13 +127,14 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
                 continue
             className = classNames[classId - 1]
             if className in target_objects:
-                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'color': '#3b82f6'})
+                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#3b82f6'})
                 animals_found.append({
                     "class": className,
                     "confidence": round(float(confidence) * 100, 1),
                     "box": [int(b) for b in box],
                     "category": meta['category'],
                     "risk": meta['risk'],
+                    "priority": meta['priority'],
                     "risk_color": meta['color']
                 })
 
@@ -103,7 +143,7 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
                 # Refined 2px border in electric blue
                 cv2.rectangle(annotated, (bx, by), (bx + bw, by + bh), color=BOX_COLOR, thickness=2)
 
-                # Modern corner accents (Subtle, professional)
+                # Modern corner accents
                 c_len = min(16, bw // 4, bh // 4)
                 cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 200, 100), 2)
                 cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 200, 100), 2)
@@ -122,7 +162,10 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
     _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
     img_b64 = base64.b64encode(buffer).decode('utf-8')
 
-    return animals_found, f"data:image/jpeg;base64,{img_b64}", latency_ms, {"width": w, "height": h}
+    # Generate smart voice alerts
+    voice_announcement, speech_items = format_voice_alerts(animals_found)
+
+    return animals_found, f"data:image/jpeg;base64,{img_b64}", latency_ms, {"width": w, "height": h}, voice_announcement, speech_items
 
 
 @app.route("/")
@@ -147,6 +190,7 @@ def health():
             "model_version": "MobileNet-SSD v3 Large COCO",
             "classes_count": len(classNames),
             "monitored_species": DEFAULT_ANIMALS,
+            "voice_alert_system": "Smart Voice & Sound Alert Engine (Web Speech + Native)",
             "timestamp": datetime.now().isoformat()
         })
     except Exception as e:
@@ -182,7 +226,7 @@ def detect_api():
         if img is None:
             return jsonify({"success": False, "error": "No valid image data provided"}), 400
 
-        animals_found, annotated_b64, latency_ms, dims = process_detection(
+        animals_found, annotated_b64, latency_ms, dims, voice_announcement, speech_items = process_detection(
             img, conf_threshold=conf, nms_threshold=nms
         )
 
@@ -197,6 +241,8 @@ def detect_api():
             "dimensions": dims,
             "timestamp": datetime.now().strftime("%H:%M:%S"),
             "animals": animals_found,
+            "voice_announcement": voice_announcement,
+            "speech_items": speech_items,
             "annotated_image": annotated_b64
         })
 
@@ -220,7 +266,7 @@ def sample_api(name):
         if img is None:
             return jsonify({"success": False, "error": "Could not read sample file"}), 500
 
-        animals_found, annotated_b64, latency_ms, dims = process_detection(img)
+        animals_found, annotated_b64, latency_ms, dims, voice_announcement, speech_items = process_detection(img)
         highest_conf = max([a['confidence'] for a in animals_found], default=0.0)
 
         return jsonify({
@@ -233,6 +279,8 @@ def sample_api(name):
             "dimensions": dims,
             "timestamp": datetime.now().strftime("%H:%M:%S"),
             "animals": animals_found,
+            "voice_announcement": voice_announcement,
+            "speech_items": speech_items,
             "annotated_image": annotated_b64
         })
 
