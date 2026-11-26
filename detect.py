@@ -89,7 +89,7 @@ def play_alarm():
 
 # Smart Voice Announcement Queue and Worker
 voice_queue = queue.Queue()
-last_voice_announcements = {}
+last_voice_time = 0.0
 
 def voice_synthesizer_worker():
     """Background worker that sequentially executes voice alerts without overlapping."""
@@ -114,36 +114,26 @@ voice_thread.start()
 
 def trigger_smart_voice_alert(detected_classes):
     """
-    Evaluates detected animals and triggers voice alerts with intelligent
-    per-animal cooldown and non-overlapping queueing.
+    Evaluates detected animals and triggers voice alerts.
+    Always strictly announces 'Alert! Animal detected!' with continuous cooldown.
+    Never announces individual animal names.
     """
+    global last_voice_time
     if AUDIO_STATE['master_muted'] or not AUDIO_STATE['voice_enabled']:
+        return
+
+    if not detected_classes:
         return
 
     now = time.time()
     cooldown = AUDIO_STATE['cooldown_seconds']
-    eligible_animals = []
 
-    for name in detected_classes:
-        name_lower = name.lower()
-        last_time = last_voice_announcements.get(name_lower, 0.0)
-        if now - last_time >= cooldown:
-            last_voice_announcements[name_lower] = now
-            eligible_animals.append(name_lower)
-
-    if not eligible_animals:
+    if now - last_voice_time < cooldown:
         return
 
-    # Generate phrasing
-    if len(eligible_animals) == 1:
-        phrase = f"Alert! {eligible_animals[0].capitalize()} detected!"
-        voice_queue.put(phrase)
-    elif len(eligible_animals) == 2:
-        phrase = f"Alert! {eligible_animals[0].capitalize()} and {eligible_animals[1].capitalize()} detected!"
-        voice_queue.put(phrase)
-    else:
-        for animal in eligible_animals:
-            voice_queue.put(f"Alert! {animal.capitalize()} detected!")
+    last_voice_time = now
+    phrase = "Alert! Animal detected!"
+    voice_queue.put(phrase)
 
 
 # Load class names
@@ -217,40 +207,39 @@ def run_detection(source="0", conf=0.45, nms=0.2, target_objects=None, headless=
     print("FaunaSense AI — Animal Detection & Smart Voice Alert System", flush=True)
     print(f"Monitored species: {', '.join(target_objects)}", flush=True)
     print(f"Confidence threshold: {conf:.2f} | Audio Siren: {'ON' if AUDIO_STATE['alarm_enabled'] else 'OFF'} | Voice Alert: {'ON' if AUDIO_STATE['voice_enabled'] else 'OFF'}", flush=True)
+    print(f"Voice Announcement: \"Alert! Animal detected!\"", flush=True)
     print("=" * 65, flush=True)
 
     # Check if source is an image
     if isinstance(source, str) and not source.isdigit() and os.path.isfile(source):
-        ext = os.path.splitext(source)[1].lower()
-        if ext in ['.jpg', '.jpeg', '.png', '.bmp', '.webp']:
-            print(f"Processing static media: {source}", flush=True)
-            img = cv2.imread(source)
-            if img is None:
-                print(f"[Error] Failed to load image: {source}", flush=True)
-                return
-
-            result, objectInfo = getObjects(img, conf, nms, objects=target_objects)
-            print(f"\nDetection complete: {len(objectInfo)} animal(s) identified.", flush=True)
-            for box, cname, score in objectInfo:
-                print(f" - {cname}: {score * 100:.1f}% confidence", flush=True)
-
-            cv2.imwrite(outputImagePath, result)
-            print(f"\n[Saved] Annotated detection output saved to: {outputImagePath}", flush=True)
-
-            if not headless:
-                try:
-                    window_name = "FaunaSense AI (Press 'q' or close to exit)"
-                    cv2.imshow(window_name, result)
-                    while True:
-                        key = cv2.waitKey(100) & 0xFF
-                        if key in [ord('q'), ord('Q'), 27]:
-                            break
-                        if cv2.getWindowProperty(window_name, cv2.WND_PROP_VISIBLE) < 1:
-                            break
-                    cv2.destroyAllWindows()
-                except Exception as e:
-                    print(f"[Info] Window display skipped: {e}", flush=True)
+        print(f"Processing static media: {source}", flush=True)
+        img = cv2.imread(source)
+        if img is None:
+            print(f"[Error] Failed to load image: {source}", flush=True)
             return
+
+        result, objectInfo = getObjects(img, conf, nms, objects=target_objects)
+        print(f"\nDetection complete: {len(objectInfo)} animal(s) identified.", flush=True)
+        for box, cname, score in objectInfo:
+            print(f" - {cname}: {score * 100:.1f}% confidence", flush=True)
+
+        cv2.imwrite(outputImagePath, result)
+        print(f"\n[Saved] Annotated detection output saved to: {outputImagePath}", flush=True)
+
+        if not headless:
+            try:
+                window_name = "FaunaSense AI (Press 'q' or close to exit)"
+                cv2.imshow(window_name, result)
+                while True:
+                    key = cv2.waitKey(100) & 0xFF
+                    if key in [ord('q'), ord('Q'), 27]:
+                        break
+                    if cv2.getWindowProperty(window_name, cv2.WND_PROP_VISIBLE) < 1:
+                        break
+                cv2.destroyAllWindows()
+            except Exception as e:
+                print(f"[Info] Window display skipped: {e}", flush=True)
+        return
 
     # Video or Camera capture
     cam_index = int(source) if str(source).isdigit() else source

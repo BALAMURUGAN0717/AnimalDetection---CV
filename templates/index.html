@@ -1131,7 +1131,7 @@
             <div class="toggle-row">
               <div class="toggle-info">
                 <span class="toggle-name">Natural Voice Announcements</span>
-                <span class="toggle-desc">Speaks "Alert! [Animal] detected!" in clear English</span>
+                <span class="toggle-desc">Speaks "Alert! Animal detected!" in clear English</span>
               </div>
               <label class="switch">
                 <input type="checkbox" id="voiceToggle" checked onchange="handleVoiceToggle(this.checked)">
@@ -1374,56 +1374,30 @@
         window.speechSynthesis.speak(utterance);
       }
 
-      // Smart multi-animal evaluation
+      // Smart animal evaluation and voice trigger
       handleDetections(animals, isLiveStream = false) {
         if (!animals || !animals.length) return;
         if (this.masterMuted) return;
 
         const now = Date.now();
 
-        // Deduplicate detected animal classes
-        const uniqueAnimals = [...new Set(animals.map(a => a.class.toLowerCase()))];
-
-        // Filter for animals whose cooldown has passed
-        const eligible = isLiveStream 
-          ? uniqueAnimals.filter(name => this.isAnimalEligible(name, now))
-          : uniqueAnimals; // Image upload announces on processing
-
-        if (!eligible.length) {
-          // All detected animals are currently on continuous cooldown (no voice spam)
-          return;
+        // Filter for cooldown in continuous live streams
+        if (isLiveStream) {
+          if (now - (this.lastAnnouncementTime || 0) < this.cooldownSeconds * 1000) {
+            // Animals are continuously present; suppress repeated announcements
+            return;
+          }
         }
 
-        // Mark as announced
-        eligible.forEach(name => this.recordAnnouncement(name, now));
+        this.lastAnnouncementTime = now;
 
-        // Sort eligible animals by priority rank
-        eligible.sort((a, b) => (this.priorityRanking[a] || 3) - (this.priorityRanking[b] || 3));
-
-        // Step 1: Trigger Siren Chime first if enabled
+        // Step 1: Trigger Warning Siren (alarm.wav) first if enabled
         this.playSirenAlert();
 
-        // Step 2: Formulate natural announcement
-        if (eligible.length === 1) {
-          const animalName = eligible[0].charAt(0).toUpperCase() + eligible[0].slice(1);
-          const phrase = `Alert! ${animalName} detected!`;
-          this.speakPhrase(phrase);
-          appendLog('VOICE', `Announced: "${phrase}"`);
-        } else if (eligible.length === 2) {
-          const name1 = eligible[0].charAt(0).toUpperCase() + eligible[0].slice(1);
-          const name2 = eligible[1].charAt(0).toUpperCase() + eligible[1].slice(1);
-          const phrase = `Alert! ${name1} and ${name2} detected!`;
-          this.speakPhrase(phrase);
-          appendLog('VOICE', `Announced: "${phrase}"`);
-        } else {
-          // 3 or more: Announce distinct alerts sequentially
-          eligible.forEach(name => {
-            const animalName = name.charAt(0).toUpperCase() + name.slice(1);
-            const phrase = `Alert! ${animalName} detected!`;
-            this.speakPhrase(phrase);
-          });
-          appendLog('VOICE', `Queued sequential alerts for: ${eligible.join(', ')}`);
-        }
+        // Step 2: Strictly announce "Alert! Animal detected!"
+        const phrase = "Alert! Animal detected!";
+        this.speakPhrase(phrase, true);
+        appendLog('VOICE', `Announced: "${phrase}"`);
       }
 
       // Cancel all pending speech immediately
@@ -1521,8 +1495,8 @@
 
     // Test Voice Alert
     function testVoiceAlert() {
-      voiceAlertEngine.speakPhrase("Alert! Smart voice announcement system is operational.", true);
-      appendLog('TEST', 'Executed voice alert test: "Alert! Smart voice announcement system is operational."');
+      voiceAlertEngine.speakPhrase("Alert! Animal detected!", true);
+      appendLog('TEST', 'Executed voice alert test: "Alert! Animal detected!"');
     }
 
     // Test Siren Alert

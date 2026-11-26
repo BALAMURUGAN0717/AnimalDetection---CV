@@ -28,7 +28,7 @@ DEFAULT_ANIMALS = [
     'elephant', 'bear', 'zebra', 'giraffe'
 ]
 
-# Threat priority hierarchy: CRITICAL (1) > ELEVATED (2) > MONITORED (3)
+# Classification taxonomy
 TAXONOMY_META = {
     'elephant': {'category': 'Apex Megaherbivore', 'risk': 'CRITICAL', 'priority': 1, 'color': '#ef4444'},
     'bear': {'category': 'Apex Predator', 'risk': 'CRITICAL', 'priority': 1, 'color': '#ef4444'},
@@ -66,41 +66,14 @@ def get_model():
 
 def format_voice_alerts(animals_list):
     """
-    Formulates professional, natural English voice announcements
-    ordered by threat priority.
+    Standardized voice announcement.
+    Always strictly announces 'Alert! Animal detected!' when animals are verified.
+    Does not announce individual animal names.
     """
     if not animals_list:
         return "", []
-
-    # Deduplicate while preserving highest confidence and threat priority
-    distinct_classes = []
-    seen = set()
-    
-    # Sort animals by threat priority first (1=Critical, 2=Elevated, 3=Monitored), then confidence
-    sorted_animals = sorted(
-        animals_list,
-        key=lambda a: (TAXONOMY_META.get(a['class'], {}).get('priority', 3), -a['confidence'])
-    )
-
-    for a in sorted_animals:
-        c = a['class'].lower()
-        if c not in seen:
-            seen.add(c)
-            distinct_classes.append(c)
-
-    # Generate individual speech items for sequential queueing
-    speech_items = [f"Alert! {name.capitalize()} detected!" for name in distinct_classes]
-
-    # Generate unified combined announcement
-    if len(distinct_classes) == 1:
-        combined = f"Alert! {distinct_classes[0].capitalize()} detected!"
-    elif len(distinct_classes) == 2:
-        combined = f"Alert! {distinct_classes[0].capitalize()} and {distinct_classes[1].capitalize()} detected!"
-    else:
-        first_two = f"{distinct_classes[0].capitalize()}, {distinct_classes[1].capitalize()}"
-        combined = f"Alert! Multiple animals detected, including {first_two}, and others!"
-
-    return combined, speech_items
+    phrase = "Alert! Animal detected!"
+    return phrase, [phrase]
 
 
 def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_objects=None):
@@ -162,7 +135,7 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
     _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
     img_b64 = base64.b64encode(buffer).decode('utf-8')
 
-    # Generate smart voice alerts
+    # Standardized voice alert (always strictly "Alert! Animal detected!")
     voice_announcement, speech_items = format_voice_alerts(animals_found)
 
     return animals_found, f"data:image/jpeg;base64,{img_b64}", latency_ms, {"width": w, "height": h}, voice_announcement, speech_items
@@ -190,7 +163,7 @@ def health():
             "model_version": "MobileNet-SSD v3 Large COCO",
             "classes_count": len(classNames),
             "monitored_species": DEFAULT_ANIMALS,
-            "voice_alert_system": "Smart Voice & Sound Alert Engine (Web Speech + Native)",
+            "voice_alert_announcement": "Alert! Animal detected!",
             "timestamp": datetime.now().isoformat()
         })
     except Exception as e:
