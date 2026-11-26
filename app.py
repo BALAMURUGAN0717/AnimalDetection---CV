@@ -22,24 +22,24 @@ configPath = os.path.join(BASE_DIR, "ssd_mobilenet_v3_large_coco_2020_01_14.pbtx
 weightsPath = os.path.join(BASE_DIR, "frozen_inference_graph.pb")
 alarmPath = os.path.join(BASE_DIR, "alarm.wav")
 
-# Default protected animals in COCO dataset
+# Default monitored wildlife and domestic species in COCO dataset
 DEFAULT_ANIMALS = [
     'bird', 'cat', 'dog', 'horse', 'sheep', 'cow',
     'elephant', 'bear', 'zebra', 'giraffe'
 ]
 
-# Threat classification mapping for realistic wildlife surveillance
-THREAT_LEVELS = {
-    'elephant': {'level': 'CRITICAL', 'color': '#ef4444', 'desc': 'Megaherbivore / Heavy Alert'},
-    'bear': {'level': 'CRITICAL', 'color': '#ef4444', 'desc': 'Apex Predator / Danger'},
-    'horse': {'level': 'MEDIUM', 'color': '#f59e0b', 'desc': 'Equine / Domestic/Wild'},
-    'cow': {'level': 'MEDIUM', 'color': '#f59e0b', 'desc': 'Bovine / Livestock'},
-    'zebra': {'level': 'MEDIUM', 'color': '#f59e0b', 'desc': 'Wild Herbivore'},
-    'giraffe': {'level': 'MEDIUM', 'color': '#f59e0b', 'desc': 'Large Herbivore'},
-    'sheep': {'level': 'MONITORED', 'color': '#10b981', 'desc': 'Small Livestock'},
-    'dog': {'level': 'MONITORED', 'color': '#10b981', 'desc': 'Canine / Domestic'},
-    'cat': {'level': 'MONITORED', 'color': '#10b981', 'desc': 'Feline / Domestic'},
-    'bird': {'level': 'MONITORED', 'color': '#10b981', 'desc': 'Avian Wildlife'}
+# Professional classification taxonomy
+TAXONOMY_META = {
+    'elephant': {'category': 'Apex Megaherbivore', 'risk': 'CRITICAL', 'color': '#ef4444'},
+    'bear': {'category': 'Apex Predator', 'risk': 'CRITICAL', 'color': '#ef4444'},
+    'horse': {'category': 'Equine Herbivore', 'risk': 'ELEVATED', 'color': '#f59e0b'},
+    'cow': {'category': 'Bovine Livestock', 'risk': 'ELEVATED', 'color': '#f59e0b'},
+    'zebra': {'category': 'Wild Equine', 'risk': 'ELEVATED', 'color': '#f59e0b'},
+    'giraffe': {'category': 'Large Herbivore', 'risk': 'ELEVATED', 'color': '#f59e0b'},
+    'sheep': {'category': 'Small Livestock', 'risk': 'MONITORED', 'color': '#3b82f6'},
+    'dog': {'category': 'Canine Domestic', 'risk': 'MONITORED', 'color': '#3b82f6'},
+    'cat': {'category': 'Feline Domestic', 'risk': 'MONITORED', 'color': '#3b82f6'},
+    'bird': {'category': 'Avian Wildlife', 'risk': 'MONITORED', 'color': '#3b82f6'}
 }
 
 # Load class names
@@ -65,7 +65,7 @@ def get_model():
 
 
 def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_objects=None):
-    """Run MobileNet-SSD detection and return rich telemetry."""
+    """Run MobileNet-SSD detection and return enterprise-grade telemetry."""
     if target_objects is None:
         target_objects = DEFAULT_ANIMALS
 
@@ -78,54 +78,48 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
     animals_found = []
     annotated = img.copy()
 
+    # Electric Blue in BGR: (246, 130, 59) -> RGB #3b82f6
+    BOX_COLOR = (246, 130, 59)
+    TAG_BG_COLOR = (24, 20, 15)
+
     if len(classIds) != 0:
         for classId, confidence, box in zip(classIds.flatten(), confs.flatten(), bbox):
             if classId - 1 >= len(classNames):
                 continue
             className = classNames[classId - 1]
             if className in target_objects:
-                threat_info = THREAT_LEVELS.get(className, {'level': 'MONITORED', 'color': '#10b981', 'desc': 'Wildlife'})
+                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'color': '#3b82f6'})
                 animals_found.append({
                     "class": className,
                     "confidence": round(float(confidence) * 100, 1),
                     "box": [int(b) for b in box],
-                    "threat": threat_info['level'],
-                    "threat_color": threat_info['color'],
-                    "description": threat_info['desc']
+                    "category": meta['category'],
+                    "risk": meta['risk'],
+                    "risk_color": meta['color']
                 })
 
-                # High-tech cyber neon green bounding box
                 bx, by, bw, bh = box
-                cv2.rectangle(annotated, box, color=(0, 255, 140), thickness=2)
+                
+                # Refined 2px border in electric blue
+                cv2.rectangle(annotated, (bx, by), (bx + bw, by + bh), color=BOX_COLOR, thickness=2)
 
-                # Corner targeting bracket accents
-                c_len = min(20, bw // 4, bh // 4)
-                # Top-left corner
-                cv2.line(annotated, (bx, by), (bx + c_len, by), (0, 255, 255), 3)
-                cv2.line(annotated, (bx, by), (bx, by + c_len), (0, 255, 255), 3)
-                # Bottom-right corner
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (0, 255, 255), 3)
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (0, 255, 255), 3)
+                # Modern corner accents (Subtle, professional)
+                c_len = min(16, bw // 4, bh // 4)
+                cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 200, 100), 2)
+                cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 200, 100), 2)
+                cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (255, 200, 100), 2)
+                cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (255, 200, 100), 2)
 
-                # Label tag
-                label = f"{className.upper()} {round(confidence * 100, 1)}%"
-                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
-                y1 = max(by - 8, 24)
-                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 8, y1 + 4), (10, 25, 15), -1)
-                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 8, y1 + 4), (0, 255, 140), 1)
-                cv2.putText(annotated, label, (bx + 4, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 140), 2)
-
-    if len(animals_found) > 0:
-        # Alert HUD Banner on top
-        cv2.rectangle(annotated, (15, 15), (min(w - 15, 450), 55), (15, 15, 30), -1)
-        cv2.rectangle(annotated, (15, 15), (min(w - 15, 450), 55), (0, 70, 255), 2)
-        cv2.putText(
-            annotated, "! WILDLIFE INTRUSION DETECTED !",
-            (25, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 120, 255), 2
-        )
+                # Crisp pill label
+                label = f"{className.upper()}  {round(confidence * 100, 1)}%"
+                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
+                y1 = max(by - 6, 20)
+                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), TAG_BG_COLOR, -1)
+                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), BOX_COLOR, 1)
+                cv2.putText(annotated, label, (bx + 5, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
 
     # Encode annotated image as JPEG base64
-    _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
     img_b64 = base64.b64encode(buffer).decode('utf-8')
 
     return animals_found, f"data:image/jpeg;base64,{img_b64}", latency_ms, {"width": w, "height": h}
@@ -149,14 +143,14 @@ def health():
     try:
         get_model()
         return jsonify({
-            "status": "online",
-            "model": "MobileNet-SSD v3 Large",
+            "status": "operational",
+            "model_version": "MobileNet-SSD v3 Large COCO",
             "classes_count": len(classNames),
-            "protected_species": DEFAULT_ANIMALS,
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "monitored_species": DEFAULT_ANIMALS,
+            "timestamp": datetime.now().isoformat()
         })
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        return jsonify({"status": "degraded", "message": str(e)}), 500
 
 
 @app.route("/api/detect", methods=["POST"])
@@ -186,7 +180,7 @@ def detect_api():
                 nms = float(data.get("nms", nms))
 
         if img is None:
-            return jsonify({"success": False, "error": "No valid image provided"}), 400
+            return jsonify({"success": False, "error": "No valid image data provided"}), 400
 
         animals_found, annotated_b64, latency_ms, dims = process_detection(
             img, conf_threshold=conf, nms_threshold=nms
@@ -220,11 +214,11 @@ def sample_api(name):
 
         file_path = valid_samples.get(name.lower())
         if not file_path or not os.path.exists(file_path):
-            return jsonify({"success": False, "error": f"Sample '{name}' not found"}), 404
+            return jsonify({"success": False, "error": f"Sample dataset '{name}' not found"}), 404
 
         img = cv2.imread(file_path)
         if img is None:
-            return jsonify({"success": False, "error": "Could not read sample image"}), 500
+            return jsonify({"success": False, "error": "Could not read sample file"}), 500
 
         animals_found, annotated_b64, latency_ms, dims = process_detection(img)
         highest_conf = max([a['confidence'] for a in animals_found], default=0.0)
@@ -248,5 +242,5 @@ def sample_api(name):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"Starting Animal Detection Web Server on http://localhost:{port}")
+    print(f"Starting Enterprise Animal Detection Web Server on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
