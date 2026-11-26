@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Detection & Real-time Alert System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-badge {
+      background: var(--primary);
+      color: #064e3b;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+    h1 { font-size: 1.25rem; font-weight: 600; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .alert-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: space-between;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--card);
+      padding: 0.4rem;
+      border-radius: 8px;
+      width: fit-content;
+      border: 1px solid var(--card-border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #064e3b;
+      font-weight: 600;
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .preview-box {
+      background: #090d16;
+      border: 2px dashed var(--card-border);
+      border-radius: 8px;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .preview-box img, .preview-box video, .preview-box canvas {
+      max-width: 100%;
+      max-height: 520px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .btn {
+      background: var(--primary);
+      color: #064e3b;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #475569; }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-danger:hover { background: #dc2626; }
+    .drop-zone {
+      text-align: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2rem;
+    }
+    .animal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--primary);
+      color: #6ee7b7;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .stats-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .stats-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .stats-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--card-border);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <audio id="alarmAudio" src="/alarm.wav" preload="auto"></audio>
+
+  <header>
+    <div class="logo-area">
+      <span class="logo-badge">AI CV</span>
+      <h1>Animal Detection & Alert System</h1>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      <span>MobileNet-SSD Active</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="alertBanner" class="alert-banner">
+      <div>
+        <strong style="color: #fff;">⚠️ CRITICAL ALERT:</strong>
+        <span id="alertText">Animal detected in monitoring area!</span>
+      </div>
+      <button class="btn btn-secondary" style="padding: 0.3rem 0.7rem; font-size: 0.8rem;" onclick="dismissAlert()">Dismiss</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('upload')">Upload Image</button>
+      <button class="tab-btn" onclick="switchTab('camera')">Live Webcam</button>
+      <button class="tab-btn" onclick="switchTab('samples')">Sample Tests</button>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- Main Visual Area -->
+      <div class="panel">
+        <!-- Tab 1: Upload -->
+        <div id="uploadView">
+          <div class="preview-box" id="dropArea">
+            <div id="dropPrompt" class="drop-zone" onclick="document.getElementById('fileInput').click()">
+              <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom: 0.75rem;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
+              </svg>
+              <p style="font-weight: 500; color: var(--text);">Click or drag & drop an image here</p>
+              <p style="font-size: 0.8rem; margin-top: 0.25rem;">Supports JPG, PNG, WEBP</p>
+            </div>
+            <img id="imagePreview" style="display: none;" alt="Detection Output">
+          </div>
+          <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+          <div class="controls" style="margin-top: 1rem;">
+            <button class="btn" onclick="document.getElementById('fileInput').click()">Select Image</button>
+            <button class="btn btn-secondary" onclick="resetView()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Live Camera -->
+        <div id="cameraView" style="display: none;">
+          <div class="preview-box">
+            <video id="webcam" autoplay playsinline style="display: none;"></video>
+            <canvas id="canvasPreview" style="display: none;"></canvas>
+            <div id="cameraPlaceholder" class="drop-zone">
+              <p style="font-weight: 500; color: var(--text);">Webcam is currently idle</p>
+              <p style="font-size: 0.8rem; margin-top: 0.25rem;">Click "Start Camera" to begin real-time detection</p>
+            </div>
+          </div>
+          <div class="controls" style="margin-top: 1rem;">
+            <button class="btn" id="startCamBtn" onclick="startCamera()">Start Camera</button>
+            <button class="btn btn-danger" id="stopCamBtn" style="display: none;" onclick="stopCamera()">Stop Camera</button>
+            <span id="camFps" style="font-size: 0.85rem; color: var(--text-muted); margin-left: auto;"></span>
+          </div>
+        </div>
+
+        <!-- Tab 3: Samples -->
+        <div id="samplesView" style="display: none;">
+          <div class="preview-box">
+            <img id="samplePreview" style="display: none;" alt="Sample Result">
+            <div id="samplePlaceholder" class="drop-zone">
+              <p>Select a sample scenario below to test detection</p>
+            </div>
+          </div>
+          <div class="controls" style="margin-top: 1rem;">
+            <button class="btn" onclick="runSample('horses')">Test Pasture (Horses)</button>
+            <button class="btn btn-secondary" onclick="runSample('dog')">Test Domestic (Dog & Cat)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Analytics & Settings Panel -->
+      <div class="panel">
+        <h2 style="font-size: 1rem; font-weight: 600;">Detection Analytics</h2>
+        
+        <div class="stats-card">
+          <div class="stats-title">Animals Detected</div>
+          <div class="stats-value" id="animalsCount">0</div>
+        </div>
+
+        <div class="stats-card">
+          <div class="stats-title">Alert Sound</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem;">
+            <span id="soundStatus" style="font-size: 0.9rem;">Enabled</span>
+            <button class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="toggleAudio()">Mute</button>
+          </div>
+        </div>
+
+        <div style="flex: 1;">
+          <div class="stats-title" style="margin-bottom: 0.5rem;">Identified Entities</div>
+          <div class="results-list" id="resultsList">
+            <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.5rem 0;">
+              No animals detected yet.
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--card-border); padding-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+          Protected classes: Elephant, Horse, Bear, Giraffe, Zebra, Dog, Cat, Cow, Sheep, Bird.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Animal Detection & Real-time Alert System &bull; Powered by OpenCV MobileNet-SSD
+  </footer>
+
+  <script>
+    let audioEnabled = true;
+    let cameraStream = null;
+    let cameraInterval = null;
+    let isDetecting = false;
+    const alarmAudio = document.getElementById('alarmAudio');
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('soundStatus').innerText = audioEnabled ? 'Enabled' : 'Muted';
+      if (!audioEnabled) alarmAudio.pause();
+    }
+
+    function playAlert() {
+      if (audioEnabled) {
+        alarmAudio.currentTime = 0;
+        alarmAudio.play().catch(e => console.log('Audio autoplay prevented:', e));
+      }
+    }
+
+    function dismissAlert() {
+      document.getElementById('alertBanner').style.display = 'none';
+      alarmAudio.pause();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('uploadView').style.display = 'none';
+      document.getElementById('cameraView').style.display = 'none';
+      document.getElementById('samplesView').style.display = 'none';
+
+      if (tab === 'upload') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('uploadView').style.display = 'block';
+        stopCamera();
+      } else if (tab === 'camera') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('cameraView').style.display = 'block';
+      } else if (tab === 'samples') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('samplesView').style.display = 'block';
+        stopCamera();
+      }
+    }
+
+    function updateAnalytics(data) {
+      const countEl = document.getElementById('animalsCount');
+      const listEl = document.getElementById('resultsList');
+      const alertBanner = document.getElementById('alertBanner');
+      const alertText = document.getElementById('alertText');
+
+      countEl.innerText = data.count || 0;
+
+      if (data.detected && data.count > 0) {
+        playAlert();
+        alertBanner.style.display = 'flex';
+        const names = [...new Set(data.animals.map(a => a.class.toUpperCase()))].join(', ');
+        alertText.innerText = `Detected: ${names} in frame!`;
+
+        listEl.innerHTML = '';
+        data.animals.forEach(a => {
+          const row = document.createElement('div');
+          row.className = 'result-row';
+          row.innerHTML = `
+            <span class="animal-badge">${a.class.toUpperCase()}</span>
+            <span style="font-weight: 600; color: #a7f3d0;">${a.confidence}%</span>
+          `;
+          listEl.appendChild(row);
+        });
+      } else {
+        alertBanner.style.display = 'none';
+        listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.5rem 0;">No animals detected in this frame.</div>';
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      fetch('/api/detect', { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById('dropPrompt').style.display = 'none';
+            const img = document.getElementById('imagePreview');
+            img.src = data.annotated_image;
+            img.style.display = 'block';
+            updateAnalytics(data);
+          }
+        })
+        .catch(err => alert('Detection failed: ' + err));
+    }
+
+    function runSample(name) {
+      fetch('/api/sample/' + name)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById('samplePlaceholder').style.display = 'none';
+            const img = document.getElementById('samplePreview');
+            img.src = data.annotated_image;
+            img.style.display = 'block';
+            updateAnalytics(data);
+          }
+        })
+        .catch(err => alert('Sample test failed: ' + err));
+    }
+
+    function resetView() {
+      document.getElementById('dropPrompt').style.display = 'block';
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('fileInput').value = '';
+      updateAnalytics({ detected: false, count: 0, animals: [] });
+    }
+
+    // Live Webcam Implementation
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        const video = document.getElementById('webcam');
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        document.getElementById('cameraPlaceholder').style.display = 'none';
+        document.getElementById('startCamBtn').style.display = 'none';
+        document.getElementById('stopCamBtn').style.display = 'inline-flex';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+
+        cameraInterval = setInterval(() => {
+          if (isDetecting || !cameraStream) return;
+          isDetecting = true;
+          ctx.drawImage(video, 0, 0, 640, 480);
+          const b64 = canvas.toDataURL('image/jpeg', 0.7);
+
+          fetch('/api/detect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: b64 })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              updateAnalytics(data);
+            }
+          })
+          .catch(e => console.log('Live detection error:', e))
+          .finally(() => { isDetecting = false; });
+        }, 800);
+
+      } catch (err) {
+        alert('Could not access webcam: ' + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      if (cameraInterval) {
+        clearInterval(cameraInterval);
+        cameraInterval = null;
+      }
+      document.getElementById('webcam').style.display = 'none';
+      document.getElementById('cameraPlaceholder').style.display = 'block';
+      document.getElementById('startCamBtn').style.display = 'inline-flex';
+      document.getElementById('stopCamBtn').style.display = 'none';
+      dismissAlert();
+    }
+  </script>
+</body>
+</html>
