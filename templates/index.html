@@ -37,6 +37,11 @@
       --crimson-bg: rgba(220, 38, 38, 0.18);
       --crimson-border: #dc2626;
 
+      /* Candidate / Verifying State Colors */
+      --amber-verifying: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.5);
+      --amber-bg: rgba(245, 158, 11, 0.15);
+
       /* Typography & Borders */
       --text-bright: #ffffff;
       --text-silver: #e2e8f0;
@@ -87,7 +92,7 @@
       opacity: 0.35;
     }
 
-    /* Navigation Bar */
+    /* Top Navigation Bar */
     .top-nav {
       position: sticky;
       top: 0;
@@ -262,7 +267,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 229, 255, 0.1);
     }
 
-    /* Corner HUD brackets */
     .hud-corner {
       position: absolute;
       width: 18px;
@@ -513,7 +517,6 @@
       color: var(--text-muted);
     }
 
-    /* Responsive Device Support Badge */
     .responsive-device-pill {
       display: flex;
       align-items: center;
@@ -554,7 +557,6 @@
       padding-left: 1rem;
     }
 
-    /* Right Side: Hero Visual & Red Emergency Alert Box */
     .hero-visual-col {
       display: flex;
       flex-direction: column;
@@ -866,7 +868,6 @@
       box-shadow: 0 0 12px var(--neon-cyan-glow);
     }
 
-    /* FULL WIDTH MAIN STAGE CARD */
     .stage-card-fullwidth {
       background: var(--bg-forest-card);
       border: 1px solid var(--border-cyan);
@@ -881,7 +882,7 @@
       width: 100%;
     }
 
-    /* Large Drag & Drop Box */
+    /* Drag & Drop Upload Stage */
     .dropzone-box {
       border: 2px dashed rgba(0, 229, 255, 0.45);
       border-radius: var(--radius-md);
@@ -939,7 +940,6 @@
       line-height: 1.5;
     }
 
-    /* Full-Sized Annotated Image Display Wrap */
     .annotated-display-wrap {
       display: none;
       position: relative;
@@ -964,9 +964,7 @@
       background: #000;
     }
 
-    /* =========================================================
-       LIVE WEBCAM INTERFACE & CAMERA OVERLAY
-       ========================================================= */
+    /* Live Webcam Interface */
     .camera-stage-container {
       width: 100%;
       display: flex;
@@ -1025,7 +1023,6 @@
       line-height: 1.4;
     }
 
-    /* Active Camera Display Area */
     .camera-display-wrap {
       display: none;
       position: relative;
@@ -1114,6 +1111,7 @@
       font-weight: 600;
       color: var(--neon-cyan);
       backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
     }
 
     .camera-corner-reticle {
@@ -1144,7 +1142,7 @@
       100% { top: 100%; opacity: 0; }
     }
 
-    /* Samples Stage Grid */
+    /* Samples Grid */
     .samples-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1330,6 +1328,7 @@
 
     .kpi-val.cyan { color: var(--neon-cyan); text-shadow: 0 0 14px var(--neon-cyan-glow); }
     .kpi-val.emerald { color: #6ee7b7; text-shadow: 0 0 14px rgba(16, 185, 129, 0.4); }
+    .kpi-val.amber { color: #f59e0b; text-shadow: 0 0 14px var(--amber-glow); }
     .kpi-val.crimson { color: #fca5a5; text-shadow: 0 0 14px var(--crimson-glow); }
 
     /* =========================================================
@@ -1367,8 +1366,8 @@
 
     .controls-grid-layout {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) auto;
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.15rem;
       align-items: center;
     }
 
@@ -1551,13 +1550,13 @@
       letter-spacing: 0.05em;
     }
 
-    .target-threat-badge.CRITICAL {
-      background: rgba(239, 68, 68, 0.2);
+    .target-threat-badge.CONFIRMED {
+      background: rgba(239, 68, 68, 0.25);
       border: 1px solid #ef4444;
       color: #fca5a5;
     }
 
-    .target-threat-badge.ELEVATED {
+    .target-threat-badge.VERIFYING {
       background: rgba(245, 158, 11, 0.2);
       border: 1px solid #f59e0b;
       color: #fcd34d;
@@ -1581,6 +1580,10 @@
       height: 100%;
       background: linear-gradient(90deg, #0284c7, var(--neon-cyan));
       border-radius: 3px;
+    }
+
+    .target-progress-fill.amber {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
     }
 
     .target-bottom-info {
@@ -1665,6 +1668,7 @@
     .log-cat { color: var(--neon-cyan); font-weight: 600; }
     .log-cat.alert { color: #f87171; }
     .log-cat.voice { color: #c084fc; }
+    .log-cat.warn { color: #f59e0b; }
 
     /* Footer with Poster Tagline */
     .app-footer {
@@ -1731,7 +1735,6 @@
     /* Responsive adjustments */
     @media (max-width: 1024px) {
       .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
-      .controls-grid-layout { grid-template-columns: 1fr 1fr; }
       .kpi-row-fullwidth { grid-template-columns: repeat(2, 1fr); }
       .bottom-telemetry-grid { grid-template-columns: 1fr; }
       .samples-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1742,7 +1745,6 @@
       .app-wrapper { padding: 1rem 1rem 2rem; }
       .hero-container { padding: 1.5rem 1.25rem; }
       .poster-feature-deck { grid-template-columns: 1fr; }
-      .controls-grid-layout { grid-template-columns: 1fr; }
       .kpi-row-fullwidth { grid-template-columns: 1fr; }
       .samples-grid { grid-template-columns: 1fr; }
       .test-buttons-row { flex-direction: column; width: 100%; }
@@ -2049,7 +2051,6 @@
 
             <!-- Active Live Camera Preview Wrap -->
             <div id="cameraDisplayWrap" class="camera-display-wrap">
-              <!-- Live Video Feed -->
               <video id="webcamVideo" class="webcam-video-el" autoplay playsinline muted></video>
               
               <!-- Bounding Box Canvas Overlay -->
@@ -2063,7 +2064,7 @@
                   <span style="color: #94a3b8; font-size: 0.65rem;">• OPTICAL-01</span>
                 </div>
                 <div id="camTelemetryBadge" class="camera-telemetry-pill">
-                  SCANNING FEED
+                  <span style="color: #10b981;">●</span> SCANNING FEED • 0 TARGETS
                 </div>
                 <div class="camera-corner-reticle tl"></div>
                 <div class="camera-corner-reticle tr"></div>
@@ -2164,16 +2165,16 @@
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Alert Status</span>
-          <span id="kpiAlertState" class="kpi-val emerald" style="font-size: 1.5rem;">ARMED</span>
+          <span id="kpiAlertState" class="kpi-val emerald" style="font-size: 1.35rem;">ARMED</span>
         </div>
       </div>
 
       <!-- =========================================================
-           SECTION 3: SMART VOICE & SIREN CONTROLS
+           SECTION 3: SMART VOICE, SIREN & STABILITY CONTROLS
            ========================================================= -->
       <div class="alert-settings-card-fullwidth">
         <div class="card-title-bar">
-          <span class="card-title">Smart Voice &amp; Siren Controls</span>
+          <span class="card-title">Smart Voice, Siren &amp; Stability Controls</span>
           <span id="voiceStatusBadge" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--neon-cyan);">AI Voice: Armed</span>
         </div>
 
@@ -2205,7 +2206,7 @@
           <!-- Cooldown Selector -->
           <div class="toggle-row">
             <div class="toggle-label-wrap">
-              <span class="toggle-name">Voice Alert Cooldown</span>
+              <span class="toggle-name">Alert Cooldown</span>
               <span class="toggle-desc">Suppresses repeating spam in continuous feeds</span>
             </div>
             <select id="cooldownSelect" class="cooldown-select" onchange="adjustCooldown(this.value)">
@@ -2213,6 +2214,20 @@
               <option value="3" selected>3 Seconds (Default)</option>
               <option value="5">5 Seconds</option>
               <option value="10">10 Seconds</option>
+            </select>
+          </div>
+
+          <!-- Temporal Consecutive Frame Confirmation Selector -->
+          <div class="toggle-row">
+            <div class="toggle-label-wrap">
+              <span class="toggle-name">Temporal Confirmation</span>
+              <span class="toggle-desc">Consecutive frames required to confirm live animal</span>
+            </div>
+            <select id="confirmFramesSelect" class="cooldown-select" onchange="adjustConfirmationFrames(this.value)">
+              <option value="2">2 Frames (Fast)</option>
+              <option value="3" selected>3 Frames (Balanced Default)</option>
+              <option value="4">4 Frames (High Stability)</option>
+              <option value="5">5 Frames (Strict Rejection)</option>
             </select>
           </div>
 
@@ -2297,7 +2312,7 @@
   </footer>
 
   <!-- =========================================================
-       SMART VOICE ALERT & CAMERA INFERENCE JAVASCRIPT
+       SMART VOICE ALERT, CAMERA INFERENCE & VERIFIER JAVASCRIPT
        ========================================================= -->
   <script>
     /**
@@ -2316,7 +2331,7 @@
         
         this.lastAnnouncementTime = 0;
         this.lastSirenTime = 0;
-        this.sirenCooldownMs = 3500;
+        this.sirenCooldownMs = 3000;
 
         this.speechQueue = [];
         this.isProcessingQueue = false;
@@ -2405,17 +2420,16 @@
         window.speechSynthesis.speak(utterance);
       }
 
-      handleDetections(animals, isLiveStream = false) {
+      // ONLY triggered when an animal detection is CONFIRMED (never for candidate/possible frames)
+      handleConfirmedAlert(animals, sourceName = "LIVE") {
         if (!animals || !animals.length) return;
         if (this.masterMuted) return;
 
         const now = Date.now();
 
         // Enforce cooldown interval during continuous feeds
-        if (isLiveStream) {
-          if (now - this.lastAnnouncementTime < this.cooldownSeconds * 1000) {
-            return;
-          }
+        if (now - this.lastAnnouncementTime < this.cooldownSeconds * 1000) {
+          return;
         }
 
         this.lastAnnouncementTime = now;
@@ -2430,6 +2444,7 @@
 
         // Step 3: Trigger Beacon Flash Animation on Hero
         triggerBeaconFlash();
+        writeLog('ALERT', `Confirmed animal threat verified from ${sourceName} feed.`, true);
       }
 
       silenceAll() {
@@ -2445,8 +2460,95 @@
       }
     }
 
-    // Instantiate Alert Engine
+    /**
+     * LiveCameraVerificationTracker:
+     * Prevents single-frame spurious predictions, shadows, or background noise from triggering alerts.
+     * Requires valid animal detection to persist across N consecutive frames before confirming.
+     */
+    class LiveCameraVerificationTracker {
+      constructor(confirmationThreshold = 3, resetGracePeriod = 1) {
+        this.confirmationThreshold = confirmationThreshold; // default 3 consecutive frames
+        this.resetGracePeriod = resetGracePeriod; // allow 1 missed frame before resetting
+        this.consecutiveHits = 0;
+        this.consecutiveMisses = 0;
+        this.isConfirmed = false;
+        this.currentCandidateClass = null;
+        this.candidateConfidence = 0;
+      }
+
+      setThreshold(n) {
+        this.confirmationThreshold = parseInt(n, 10) || 3;
+        this.reset();
+      }
+
+      processFrame(animals) {
+        const hasAnimal = animals && animals.length > 0;
+
+        if (hasAnimal) {
+          this.consecutiveMisses = 0;
+          this.consecutiveHits++;
+          this.currentCandidateClass = animals[0].class;
+          this.candidateConfidence = animals[0].confidence;
+
+          if (this.consecutiveHits >= this.confirmationThreshold) {
+            const justConfirmed = !this.isConfirmed;
+            this.isConfirmed = true;
+            return {
+              status: 'CONFIRMED',
+              isConfirmed: true,
+              justConfirmed: justConfirmed,
+              consecutiveHits: this.consecutiveHits,
+              threshold: this.confirmationThreshold,
+              animals: animals,
+              candidateClass: this.currentCandidateClass,
+              confidence: this.candidateConfidence
+            };
+          } else {
+            this.isConfirmed = false;
+            return {
+              status: 'POSSIBLE',
+              isConfirmed: false,
+              justConfirmed: false,
+              consecutiveHits: this.consecutiveHits,
+              threshold: this.confirmationThreshold,
+              animals: animals,
+              candidateClass: this.currentCandidateClass,
+              confidence: this.candidateConfidence
+            };
+          }
+        } else {
+          this.consecutiveMisses++;
+          if (this.consecutiveMisses > this.resetGracePeriod) {
+            this.consecutiveHits = 0;
+            this.isConfirmed = false;
+            this.currentCandidateClass = null;
+            this.candidateConfidence = 0;
+          }
+          return {
+            status: this.isConfirmed ? 'CONFIRMED' : 'NONE',
+            isConfirmed: this.isConfirmed,
+            justConfirmed: false,
+            consecutiveHits: this.consecutiveHits,
+            threshold: this.confirmationThreshold,
+            animals: [],
+            candidateClass: null,
+            confidence: 0
+          };
+        }
+      }
+
+      reset() {
+        this.consecutiveHits = 0;
+        this.consecutiveMisses = 0;
+        this.isConfirmed = false;
+        this.currentCandidateClass = null;
+        this.candidateConfidence = 0;
+      }
+    }
+
+    // Instantiate Engines
     const voiceAlertEngine = new SmartVoiceAlertSystem();
+    const liveCameraTracker = new LiveCameraVerificationTracker(3, 1);
 
     // State Variables
     let userConfidence = 0.45;
@@ -2533,6 +2635,12 @@
       writeLog('CONFIG', `Voice alert cooldown adjusted to ${val}s.`);
     }
 
+    // Confirmation Frames Adjustment
+    function adjustConfirmationFrames(val) {
+      liveCameraTracker.setThreshold(val);
+      writeLog('CONFIG', `Consecutive verification threshold calibrated to ${val} frames.`);
+    }
+
     // Test Voice Alert Button
     function testVoiceAlert() {
       voiceAlertEngine.speakPhrase("Alert! Animal detected!", true);
@@ -2560,7 +2668,8 @@
 
       let catCls = 'log-cat';
       if (isAlert) catCls += ' alert';
-      if (isVoice) catCls += ' voice';
+      else if (isVoice) catCls += ' voice';
+      else if (category === 'VERIFY') catCls += ' warn';
 
       line.innerHTML = `
         <span class="log-time">[${time}]</span>
@@ -2590,7 +2699,6 @@
         document.getElementById('cameraStage').style.display = 'block';
         document.getElementById('cameraActionsGroup').style.display = 'flex';
         
-        // If camera stream is not running yet, ensure clean inactive state is ready
         if (!cameraMediaStream) {
           document.getElementById('cameraDisplayWrap').style.display = 'none';
           document.getElementById('cameraEmptyState').style.display = 'flex';
@@ -2618,54 +2726,164 @@
     }
 
     // Update Telemetry & UI
-    function renderInferenceTelemetry(data, isLive = false) {
+    function renderInferenceTelemetry(data, isLive = false, verification = null) {
       currentInferenceData = data;
 
-      document.getElementById('kpiTargetCount').innerText = data.count || 0;
-      document.getElementById('kpiConfidence').innerText = (data.highest_confidence || 0) + '%';
-      document.getElementById('kpiLatency').innerText = (data.latency_ms || 32) + ' ms';
-      document.getElementById('targetListCount').innerText = `${data.count || 0} Identified`;
+      const kpiCount = document.getElementById('kpiTargetCount');
+      const kpiConf = document.getElementById('kpiConfidence');
+      const kpiLatency = document.getElementById('kpiLatency');
+      const kpiState = document.getElementById('kpiAlertState');
+      const targetCountBadge = document.getElementById('targetListCount');
+      const container = document.getElementById('targetsContainer');
+
+      kpiLatency.innerText = (data.latency_ms || 32) + ' ms';
 
       // Reset all species matrix pills
       document.querySelectorAll('.taxonomy-pill').forEach(p => p.classList.remove('active'));
 
-      const container = document.getElementById('targetsContainer');
+      if (isLive) {
+        // LIVE WEBCAM MODE (State-aware verification)
+        const status = verification ? verification.status : 'NONE';
 
-      if (data.detected && data.count > 0) {
-        container.innerHTML = '';
+        if (status === 'CONFIRMED') {
+          kpiCount.innerText = data.count || 0;
+          kpiCount.className = 'kpi-val cyan';
+          kpiConf.innerText = (data.highest_confidence || 0) + '%';
+          kpiConf.className = 'kpi-val emerald';
+          kpiState.innerText = 'CONFIRMED TARGET';
+          kpiState.className = 'kpi-val crimson';
+          targetCountBadge.innerText = `${data.count} Confirmed`;
 
-        data.animals.forEach(animal => {
-          // Highlight species pill
-          const pill = document.getElementById(`pill-${animal.class.toLowerCase()}`);
-          if (pill) pill.classList.add('active');
+          // Populate target breakdown rows with CONFIRMED status
+          container.innerHTML = '';
+          data.animals.forEach(animal => {
+            const pill = document.getElementById(`pill-${animal.class.toLowerCase()}`);
+            if (pill) pill.classList.add('active');
 
-          const row = document.createElement('div');
-          row.className = 'target-item-row';
-          row.innerHTML = `
-            <div class="target-top-bar">
-              <span class="target-species-name">${animal.class}</span>
-              <span class="target-threat-badge ${animal.risk || 'MONITORED'}">${animal.risk || 'MONITORED'}</span>
-            </div>
-            <div class="target-progress-track">
-              <div class="target-progress-fill" style="width: ${animal.confidence}%;"></div>
-            </div>
-            <div class="target-bottom-info">
-              <span>Confidence: ${animal.confidence}%</span>
-              <span>Box: [${animal.box ? animal.box.join(', ') : '--'}]</span>
+            const row = document.createElement('div');
+            row.className = 'target-item-row';
+            row.innerHTML = `
+              <div class="target-top-bar">
+                <span class="target-species-name">${animal.class}</span>
+                <span class="target-threat-badge CONFIRMED">CONFIRMED (VERIFIED)</span>
+              </div>
+              <div class="target-progress-track">
+                <div class="target-progress-fill" style="width: ${animal.confidence}%;"></div>
+              </div>
+              <div class="target-bottom-info">
+                <span>Confidence: ${animal.confidence}%</span>
+                <span>Box: [${animal.box ? animal.box.join(', ') : '--'}]</span>
+              </div>
+            `;
+            container.appendChild(row);
+          });
+
+          // Trigger confirmed alert audio only on transition or cooldown
+          if (verification && verification.justConfirmed) {
+            voiceAlertEngine.handleConfirmedAlert(data.animals, 'LIVE CAMERA');
+          }
+
+        } else if (status === 'POSSIBLE') {
+          kpiCount.innerText = data.count || 0;
+          kpiCount.className = 'kpi-val amber';
+          kpiConf.innerText = (data.highest_confidence || 0) + '%';
+          kpiConf.className = 'kpi-val amber';
+          kpiState.innerText = `VERIFYING (${verification.consecutiveHits}/${verification.threshold})`;
+          kpiState.className = 'kpi-val amber';
+          targetCountBadge.innerText = `${data.count} Verifying...`;
+
+          // Populate target breakdown rows with VERIFYING status (No sound!)
+          container.innerHTML = '';
+          data.animals.forEach(animal => {
+            const pill = document.getElementById(`pill-${animal.class.toLowerCase()}`);
+            if (pill) pill.classList.add('active');
+
+            const row = document.createElement('div');
+            row.className = 'target-item-row';
+            row.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+            row.innerHTML = `
+              <div class="target-top-bar">
+                <span class="target-species-name" style="color: #fcd34d;">${animal.class}</span>
+                <span class="target-threat-badge VERIFYING">VERIFYING (${verification.consecutiveHits}/${verification.threshold})</span>
+              </div>
+              <div class="target-progress-track">
+                <div class="target-progress-fill amber" style="width: ${animal.confidence}%;"></div>
+              </div>
+              <div class="target-bottom-info">
+                <span>Confidence: ${animal.confidence}% (Unconfirmed candidate)</span>
+                <span>Box: [${animal.box ? animal.box.join(', ') : '--'}]</span>
+              </div>
+            `;
+            container.appendChild(row);
+          });
+
+        } else {
+          // IDLE / NONE
+          kpiCount.innerText = '0';
+          kpiCount.className = 'kpi-val cyan';
+          kpiConf.innerText = '0%';
+          kpiConf.className = 'kpi-val emerald';
+          kpiState.innerText = voiceAlertEngine.masterMuted ? 'MUTED' : 'ARMED';
+          kpiState.className = voiceAlertEngine.masterMuted ? 'kpi-val crimson' : 'kpi-val emerald';
+          targetCountBadge.innerText = '0 Identified';
+          container.innerHTML = `
+            <div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 2.75rem 1rem;">
+              No biological targets identified in current frame.
             </div>
           `;
-          container.appendChild(row);
-        });
-
-        // Trigger Alerts (Voice + Siren + Beacon)
-        voiceAlertEngine.handleDetections(data.animals, isLive);
+        }
 
       } else {
-        container.innerHTML = `
-          <div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 2.75rem 1rem;">
-            No biological targets identified in current frame.
-          </div>
-        `;
+        // STATIC MEDIA MODE (Uploads / Benchmarks)
+        if (data.detected && data.count > 0) {
+          kpiCount.innerText = data.count || 0;
+          kpiCount.className = 'kpi-val cyan';
+          kpiConf.innerText = (data.highest_confidence || 0) + '%';
+          kpiConf.className = 'kpi-val emerald';
+          kpiState.innerText = 'CONFIRMED TARGET';
+          kpiState.className = 'kpi-val crimson';
+          targetCountBadge.innerText = `${data.count} Confirmed`;
+
+          container.innerHTML = '';
+          data.animals.forEach(animal => {
+            const pill = document.getElementById(`pill-${animal.class.toLowerCase()}`);
+            if (pill) pill.classList.add('active');
+
+            const row = document.createElement('div');
+            row.className = 'target-item-row';
+            row.innerHTML = `
+              <div class="target-top-bar">
+                <span class="target-species-name">${animal.class}</span>
+                <span class="target-threat-badge CONFIRMED">CONFIRMED (IMAGE)</span>
+              </div>
+              <div class="target-progress-track">
+                <div class="target-progress-fill" style="width: ${animal.confidence}%;"></div>
+              </div>
+              <div class="target-bottom-info">
+                <span>Confidence: ${animal.confidence}%</span>
+                <span>Box: [${animal.box ? animal.box.join(', ') : '--'}]</span>
+              </div>
+            `;
+            container.appendChild(row);
+          });
+
+          // Single static images confirm immediately with confidence filtering
+          voiceAlertEngine.handleConfirmedAlert(data.animals, 'STATIC MEDIA');
+
+        } else {
+          kpiCount.innerText = '0';
+          kpiCount.className = 'kpi-val cyan';
+          kpiConf.innerText = '0%';
+          kpiConf.className = 'kpi-val emerald';
+          kpiState.innerText = voiceAlertEngine.masterMuted ? 'MUTED' : 'ARMED';
+          kpiState.className = voiceAlertEngine.masterMuted ? 'kpi-val crimson' : 'kpi-val emerald';
+          targetCountBadge.innerText = '0 Identified';
+          container.innerHTML = `
+            <div style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 2.75rem 1rem;">
+              No biological targets identified in current image.
+            </div>
+          `;
+        }
       }
     }
 
@@ -2749,7 +2967,7 @@
       document.getElementById('annotatedDisplayWrap').style.display = 'none';
       document.getElementById('hiddenFileInput').value = '';
       document.getElementById('exportImageBtn').style.display = 'none';
-      renderInferenceTelemetry({ detected: false, count: 0, highest_confidence: 0, latency_ms: 0, animals: [] });
+      renderInferenceTelemetry({ detected: false, count: 0, highest_confidence: 0, latency_ms: 0, animals: [] }, false);
       writeLog('VIEW', 'Workspace canvas reset to idle state.');
     }
 
@@ -2781,8 +2999,8 @@
 
     window.addEventListener('resize', resizeOverlayCanvas);
 
-    // Draw AI Bounding Boxes directly over Live Video
-    function drawLiveCameraBoundingBoxes(animals) {
+    // Draw AI Bounding Boxes directly over Live Video with Multi-State Visuals
+    function drawLiveCameraBoundingBoxes(animals, verification) {
       const video = document.getElementById('webcamVideo');
       const canvas = document.getElementById('cameraCanvasOverlay');
       const telemetryBadge = document.getElementById('camTelemetryBadge');
@@ -2792,23 +3010,38 @@
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (!animals || !animals.length) {
+      const status = verification ? verification.status : 'NONE';
+
+      if (!animals || !animals.length || status === 'NONE') {
         if (telemetryBadge) {
-          telemetryBadge.innerText = '0 TARGETS • MONITORING';
+          telemetryBadge.innerHTML = `<span style="color: #10b981;">●</span> SCANNING FEED • 0 TARGETS`;
           telemetryBadge.style.borderColor = 'var(--border-cyan)';
           telemetryBadge.style.color = 'var(--neon-cyan)';
+          telemetryBadge.style.boxShadow = 'none';
         }
         return;
       }
 
-      if (telemetryBadge) {
-        telemetryBadge.innerText = `🚨 ${animals.length} TARGET(S) DETECTED`;
-        telemetryBadge.style.borderColor = '#ef4444';
-        telemetryBadge.style.color = '#fca5a5';
-      }
-
+      const isConfirmed = status === 'CONFIRMED';
       const scaleX = canvas.width / video.videoWidth;
       const scaleY = canvas.height / video.videoHeight;
+
+      if (isConfirmed) {
+        if (telemetryBadge) {
+          telemetryBadge.innerHTML = `<span style="color: #ef4444; animation: pulseRed 0.8s infinite;">🚨</span> CONFIRMED TARGET: ${verification.candidateClass.toUpperCase()} (${verification.consecutiveHits}/${verification.threshold})`;
+          telemetryBadge.style.borderColor = '#ef4444';
+          telemetryBadge.style.color = '#fca5a5';
+          telemetryBadge.style.boxShadow = '0 0 16px rgba(239, 68, 68, 0.45)';
+        }
+      } else {
+        // POSSIBLE / VERIFYING
+        if (telemetryBadge) {
+          telemetryBadge.innerHTML = `<span style="color: #f59e0b;">🟡</span> VERIFYING TARGET (${verification.consecutiveHits}/${verification.threshold} FRAMES)`;
+          telemetryBadge.style.borderColor = '#f59e0b';
+          telemetryBadge.style.color = '#fcd34d';
+          telemetryBadge.style.boxShadow = '0 0 14px rgba(245, 158, 11, 0.35)';
+        }
+      }
 
       animals.forEach(animal => {
         if (!animal.box) return;
@@ -2818,46 +3051,72 @@
         const rw = w * scaleX;
         const rh = h * scaleY;
 
-        // 1. Neon Cyan Bounding Box
-        ctx.strokeStyle = '#00e5ff';
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = '#00e5ff';
-        ctx.shadowBlur = 10;
-        ctx.strokeRect(rx, ry, rw, rh);
+        if (isConfirmed) {
+          // CONFIRMED: Solid Neon Cyan Bounding Box & Corner Brackets
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = '#00e5ff';
+          ctx.shadowBlur = 10;
+          ctx.setLineDash([]);
+          ctx.strokeRect(rx, ry, rw, rh);
 
-        // 2. Futuristic Corner Reticle Brackets
-        const cLen = Math.min(20, rw / 3, rh / 3);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.shadowColor = '#ffffff';
-        ctx.shadowBlur = 6;
-        ctx.beginPath();
-        // Top-Left
-        ctx.moveTo(rx, ry + cLen); ctx.lineTo(rx, ry); ctx.lineTo(rx + cLen, ry);
-        // Top-Right
-        ctx.moveTo(rx + rw - cLen, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + cLen);
-        // Bottom-Left
-        ctx.moveTo(rx, ry + rh - cLen); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx + cLen, ry + rh);
-        // Bottom-Right
-        ctx.moveTo(rx + rw - cLen, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.lineTo(rx + rw, ry + rh - cLen);
-        ctx.stroke();
+          // Corner Reticles
+          const cLen = Math.min(20, rw / 3, rh / 3);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry + cLen); ctx.lineTo(rx, ry); ctx.lineTo(rx + cLen, ry);
+          ctx.moveTo(rx + rw - cLen, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + cLen);
+          ctx.moveTo(rx, ry + rh - cLen); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx + cLen, ry + rh);
+          ctx.moveTo(rx + rw - cLen, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.lineTo(rx + rw, ry + rh - cLen);
+          ctx.stroke();
 
-        // 3. Species Label Pill (Poster Aesthetic)
-        ctx.shadowBlur = 0;
-        const label = `${animal.class.toUpperCase()}  ${animal.confidence}%`;
-        ctx.font = 'bold 12px "JetBrains Mono", monospace';
-        const textWidth = ctx.measureText(label).width;
-        const tagH = 22;
-        const tagY = Math.max(ry - tagH - 4, 8);
+          // Confirmed Species Label
+          ctx.shadowBlur = 0;
+          const label = `CONFIRMED: ${animal.class.toUpperCase()} ${animal.confidence}%`;
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          const textWidth = ctx.measureText(label).width;
+          const tagH = 22;
+          const tagY = Math.max(ry - tagH - 4, 8);
 
-        ctx.fillStyle = 'rgba(2, 10, 8, 0.9)';
-        ctx.fillRect(rx, tagY, textWidth + 14, tagH);
-        ctx.strokeStyle = '#00e5ff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(rx, tagY, textWidth + 14, tagH);
+          ctx.fillStyle = 'rgba(2, 10, 8, 0.92)';
+          ctx.fillRect(rx, tagY, textWidth + 14, tagH);
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, tagY, textWidth + 14, tagH);
 
-        ctx.fillStyle = '#00e5ff';
-        ctx.fillText(label, rx + 7, tagY + 15);
+          ctx.fillStyle = '#00e5ff';
+          ctx.fillText(label, rx + 7, tagY + 15);
+
+        } else {
+          // POSSIBLE: Dashed Amber Bounding Box (No Alarm!)
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 8;
+          ctx.setLineDash([6, 4]); // Dashed line
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.setLineDash([]);
+
+          // Verifying Label Tag
+          ctx.shadowBlur = 0;
+          const label = `VERIFYING (${verification.consecutiveHits}/${verification.threshold}) ${animal.class.toUpperCase()} ${animal.confidence}%`;
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          const textWidth = ctx.measureText(label).width;
+          const tagH = 22;
+          const tagY = Math.max(ry - tagH - 4, 8);
+
+          ctx.fillStyle = 'rgba(32, 18, 4, 0.92)';
+          ctx.fillRect(rx, tagY, textWidth + 14, tagH);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, tagY, textWidth + 14, tagH);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(label, rx + 7, tagY + 15);
+        }
       });
     }
 
@@ -2869,11 +3128,11 @@
       const video = document.getElementById('webcamVideo');
 
       errorNotice.style.display = 'none';
+      liveCameraTracker.reset();
 
       try {
         writeLog('CAMERA', 'Requesting optical camera access...');
         
-        // Multi-resolution and fallback support for desktop, laptop, tablet, mobile
         const constraints = {
           video: {
             width: { ideal: 1280, min: 640 },
@@ -2896,7 +3155,7 @@
         video.onloadedmetadata = () => {
           video.play();
           resizeOverlayCanvas();
-          writeLog('CAMERA', `Camera stream active (${video.videoWidth}x${video.videoHeight}). AI real-time tracking online.`);
+          writeLog('CAMERA', `Camera stream active (${video.videoWidth}x${video.videoHeight}). Temporal verification filter armed.`);
         };
 
         // Frame capture canvas (off-screen)
@@ -2905,7 +3164,7 @@
         captureCanvas.height = 480;
         const ctx = captureCanvas.getContext('2d');
 
-        // Processing loop
+        // Continuous Processing loop with Temporal Verification
         streamTimer = setInterval(() => {
           if (isProcessingFrame || !cameraMediaStream || video.videoWidth === 0) return;
           isProcessingFrame = true;
@@ -2921,8 +3180,12 @@
           .then(res => res.json())
           .then(data => {
             if (data.success) {
-              renderInferenceTelemetry(data, true);
-              drawLiveCameraBoundingBoxes(data.animals);
+              // Pass predictions through Temporal Verifier
+              const verification = liveCameraTracker.processFrame(data.animals);
+              
+              // Render UI and Telemetry (respects POSSIBLE vs CONFIRMED)
+              renderInferenceTelemetry(data, true, verification);
+              drawLiveCameraBoundingBoxes(data.animals, verification);
             }
           })
           .catch(err => console.log('Live inference error:', err))
@@ -2953,6 +3216,8 @@
         streamTimer = null;
       }
 
+      liveCameraTracker.reset();
+
       const canvas = document.getElementById('cameraCanvasOverlay');
       if (canvas) {
         const ctx = canvas.getContext('2d');
@@ -2967,18 +3232,20 @@
       
       const telemetryBadge = document.getElementById('camTelemetryBadge');
       if (telemetryBadge) {
-        telemetryBadge.innerText = 'SCANNING FEED';
+        telemetryBadge.innerHTML = `<span style="color: #10b981;">●</span> SCANNING FEED • 0 TARGETS`;
         telemetryBadge.style.borderColor = 'var(--border-cyan)';
         telemetryBadge.style.color = 'var(--neon-cyan)';
+        telemetryBadge.style.boxShadow = 'none';
       }
 
-      writeLog('CAMERA', 'Optical surveillance feed suspended.');
+      renderInferenceTelemetry({ detected: false, count: 0, highest_confidence: 0, latency_ms: 0, animals: [] }, true, { status: 'NONE' });
+      writeLog('CAMERA', 'Optical surveillance feed suspended & verifier reset.');
     }
 
     // Initial system ready log
     window.addEventListener('DOMContentLoaded', () => {
       writeLog('SYSTEM', 'FaunaSense AI Wildlife Detection & Smart Alert System online.');
-      writeLog('SYSTEM', 'Model: SSD-MobileNet v3 Large COCO &bull; Ready for inference.');
+      writeLog('SYSTEM', 'Model: SSD-MobileNet v3 Large COCO &bull; Temporal Verification: 3 Frames.');
     });
   </script>
 </body>

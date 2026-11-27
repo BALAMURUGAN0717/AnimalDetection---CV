@@ -98,38 +98,50 @@ def process_detection(img, conf_threshold=0.45, nms_threshold=0.2, target_object
         for classId, confidence, box in zip(classIds.flatten(), confs.flatten(), bbox):
             if classId - 1 >= len(classNames):
                 continue
-            className = classNames[classId - 1]
-            if className in target_objects:
-                meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'})
-                animals_found.append({
-                    "class": className,
-                    "confidence": round(float(confidence) * 100, 1),
-                    "box": [int(b) for b in box],
-                    "category": meta['category'],
-                    "risk": meta['risk'],
-                    "priority": meta['priority'],
-                    "risk_color": meta['color']
-                })
+            className = classNames[classId - 1].strip().lower()
+            if className not in target_objects:
+                continue
 
-                bx, by, bw, bh = box
-                
-                # Neon Cyan Bounding Box (2px)
-                cv2.rectangle(annotated, (bx, by), (bx + bw, by + bh), color=BOX_COLOR, thickness=2)
+            conf_val = float(confidence)
+            if conf_val < conf_threshold:
+                continue
 
-                # Poster-style HUD Corner Brackets
-                c_len = min(20, bw // 4, bh // 4)
-                cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 255, 255), 2)
-                cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 255, 255), 2)
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (255, 255, 255), 2)
-                cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (255, 255, 255), 2)
+            bx, by, bw, bh = box
+            # Filter out degenerate or tiny noise bounding boxes (less than 20x20 pixels)
+            if bw < 20 or bh < 20:
+                continue
 
-                # Poster-style Label Pill: e.g. "Elephant 98.7%"
-                label = f"{className.capitalize()} {round(confidence * 100, 1)}%"
-                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
-                y1 = max(by - 6, 20)
-                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), TAG_BG_COLOR, -1)
-                cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), BOX_COLOR, 1)
-                cv2.putText(annotated, label, (bx + 5, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+            meta = TAXONOMY_META.get(className, {'category': 'Wildlife', 'risk': 'MONITORED', 'priority': 3, 'color': '#00e5ff'})
+            animals_found.append({
+                "class": className,
+                "confidence": round(conf_val * 100, 1),
+                "box": [int(b) for b in box],
+                "category": meta['category'],
+                "risk": meta['risk'],
+                "priority": meta['priority'],
+                "risk_color": meta['color']
+            })
+
+            # Neon Cyan Bounding Box (2px)
+            cv2.rectangle(annotated, (bx, by), (bx + bw, by + bh), color=BOX_COLOR, thickness=2)
+
+            # Poster-style HUD Corner Brackets
+            c_len = min(20, bw // 4, bh // 4)
+            cv2.line(annotated, (bx, by), (bx + c_len, by), (255, 255, 255), 2)
+            cv2.line(annotated, (bx, by), (bx, by + c_len), (255, 255, 255), 2)
+            cv2.line(annotated, (bx + bw, by + bh), (bx + bw - c_len, by + bh), (255, 255, 255), 2)
+            cv2.line(annotated, (bx + bw, by + bh), (bx + bw, by + bh - c_len), (255, 255, 255), 2)
+
+            # Poster-style Label Pill: e.g. "Elephant 98.7%"
+            label = f"{className.capitalize()} {round(conf_val * 100, 1)}%"
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+            y1 = max(by - 6, 20)
+            cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), TAG_BG_COLOR, -1)
+            cv2.rectangle(annotated, (bx, y1 - th - 6), (bx + tw + 10, y1 + 4), BOX_COLOR, 1)
+            cv2.putText(annotated, label, (bx + 5, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+
+    # Sort detected animals by confidence descending
+    animals_found.sort(key=lambda a: a['confidence'], reverse=True)
 
     # Encode annotated image as JPEG base64
     _, buffer = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 92])

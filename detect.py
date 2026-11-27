@@ -156,7 +156,7 @@ net.setInputSwapRB(True)
 
 def getObjects(img, thres=0.45, nms=0.2, draw=True, objects=None):
     """
-    Detects objects in the provided image frame.
+    Detects objects in the provided image frame with strict false-positive filtering.
     Returns: (processed_img, objectInfo)
     """
     if objects is None:
@@ -164,35 +164,33 @@ def getObjects(img, thres=0.45, nms=0.2, draw=True, objects=None):
 
     classIds, confs, bbox = net.detect(img, confThreshold=thres, nmsThreshold=nms)
     objectInfo = []
-    animals_found = []
 
     if len(classIds) != 0:
         for classId, confidence, box in zip(classIds.flatten(), confs.flatten(), bbox):
             if classId - 1 >= len(classNames):
                 continue
-            className = classNames[classId - 1]
-            if className in objects:
-                objectInfo.append([box, className, float(confidence)])
-                animals_found.append(className)
+            className = classNames[classId - 1].strip().lower()
+            if className not in objects:
+                continue
 
-                if draw:
-                    cv2.rectangle(img, box, color=(246, 130, 59), thickness=2)
-                    label = f"{className.upper()} {round(confidence * 100, 1)}%"
-                    cv2.putText(
-                        img, label,
-                        (box[0] + 5, max(box[1] - 8, 20)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2
-                    )
+            conf_val = float(confidence)
+            if conf_val < thres:
+                continue
 
-                print(f"[ALERT] Animal Detected: {className.upper()} ({confidence * 100:.1f}%)", flush=True)
+            bx, by, bw, bh = box
+            # Filter degenerate or tiny noise bounding boxes (less than 20x20 pixels)
+            if bw < 20 or bh < 20:
+                continue
 
-        if animals_found:
-            play_alarm()
-            trigger_smart_voice_alert(animals_found)
+            objectInfo.append([box, className, conf_val])
+
             if draw:
+                cv2.rectangle(img, (bx, by), (bx + bw, by + bh), color=(255, 229, 0), thickness=2)
+                label = f"{className.upper()} {round(conf_val * 100, 1)}%"
                 cv2.putText(
-                    img, "WARNING: ANIMAL DETECTED!",
-                    (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2
+                    img, label,
+                    (bx + 5, max(by - 8, 20)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2
                 )
 
     return img, objectInfo
@@ -220,8 +218,18 @@ def run_detection(source="0", conf=0.45, nms=0.2, target_objects=None, headless=
 
         result, objectInfo = getObjects(img, conf, nms, objects=target_objects)
         print(f"\nDetection complete: {len(objectInfo)} animal(s) identified.", flush=True)
+        animals_detected = []
         for box, cname, score in objectInfo:
             print(f" - {cname}: {score * 100:.1f}% confidence", flush=True)
+            animals_detected.append(cname)
+
+        if animals_detected:
+            play_alarm()
+            trigger_smart_voice_alert(animals_detected)
+            cv2.putText(
+                result, "CONFIRMED ANIMAL DETECTED!",
+                (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2
+            )
 
         cv2.imwrite(outputImagePath, result)
         print(f"\n[Saved] Annotated detection output saved to: {outputImagePath}", flush=True)
@@ -274,6 +282,10 @@ def run_detection(source="0", conf=0.45, nms=0.2, target_objects=None, headless=
             pass
 
     prev_time = time.time()
+    consecutive_hits = 0
+    CONFIRMATION_FRAMES = 3
+    is_confirmed = False
+
     try:
         while True:
             success, img = cap.read()
@@ -282,6 +294,34 @@ def run_detection(source="0", conf=0.45, nms=0.2, target_objects=None, headless=
                 break
 
             result, objectInfo = getObjects(img, conf, nms, objects=target_objects)
+            animals_found = [cname for box, cname, score in objectInfo]
+
+            # Smart Consecutive-Frame Confirmation
+            if animals_found:
+                consecutive_hits += 1
+                if consecutive_hits >= CONFIRMATION_FRAMES:
+                    if not is_confirmed:
+                        print(f"[CONFIRMED ALERT] Animal detected consistently across {consecutive_hits} frames: {', '.join(set(animals_found))}", flush=True)
+                        play_alarm()
+                        trigger_smart_voice_alert(animals_found)
+                        is_confirmed = True
+                    status_text = f"CONFIRMED TARGET ({consecutive_hits}/{CONFIRMATION_FRAMES})"
+                    status_color = (0, 0, 255) # Red
+                else:
+                    status_text = f"VERIFYING CANDIDATE ({consecutive_hits}/{CONFIRMATION_FRAMES})..."
+                    status_color = (0, 215, 255) # Amber/Gold
+            else:
+                consecutive_hits = max(0, consecutive_hits - 1)
+                if consecutive_hits == 0:
+                    is_confirmed = False
+                status_text = "SCANNING FEED • 0 TARGETS"
+                status_color = (0, 255, 128) # Green
+
+            # Draw status banner on video HUD
+            cv2.putText(
+                result, status_text,
+                (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, status_color, 2
+            )
 
             # Display FPS
             curr_time = time.time()
