@@ -15,7 +15,6 @@ if "%choice%"=="2" (
     python run.py --test
 ) else (
     echo Starting Web Server on http://localhost:5000...
-    start http://localhost:5000
     python run.py --web
 )
 pause

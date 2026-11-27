@@ -28,7 +28,21 @@ if PROJECT_SUBDIR not in sys.path:
 if __name__ == "__main__":
     if "--web" in sys.argv:
         import app
+        import webbrowser
+        import threading
+        import time
+
         port = int(os.environ.get("PORT", 5000))
+
+        def _open_browser():
+            time.sleep(1.2)
+            try:
+                webbrowser.open(f"http://localhost:{port}")
+            except Exception:
+                pass
+
+        threading.Thread(target=_open_browser, daemon=True).start()
+
         print(f"Starting Animal Detection Web Server on http://localhost:{port}")
         app.app.run(host="0.0.0.0", port=port, debug=False)
     elif "--test" in sys.argv:
